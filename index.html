@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoproScope, site en construction</title>
+<meta name="claude:search" content="Page d'attente du site CoproScope, outil du conseil syndical de copropriété. Elle annonce que le site est en construction, sur fond bleu nuit, avec un aperçu dessiné de l'écran de l'outil. C'est une page « bientôt disponible », ou landing page d'attente.">
+<meta name="description" content="CoproScope, l'outil du conseil syndical : documents, comptes et travaux de la copropriété, réunis et vérifiés. Site en construction.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --navy:#062238;--blue:#1d5fd8;--sky:#eef7ff;
+  --bg:light-dark(#f5f7f5,#041827);--ink:light-dark(#16211d,#eef7ff);--muted:light-dark(#5e6a65,#a9bccd);
+  --card:light-dark(#ffffff,#0b2c46);--line:light-dark(#d9dfdc,#1c4262);--soft:light-dark(#e6eef9,#123a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header,main,footer{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+.hero{background:var(--navy);color:var(--sky)}
+header{display:flex;align-items:center;gap:12px;padding-block:20px;font-weight:700;font-size:20px}
+.mark{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid rgba(255,255,255,.5);border-radius:8px;font-size:13px;font-weight:800;color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,64px);align-items:center;padding-block:clamp(32px,7vw,88px) clamp(40px,8vw,104px)}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 18px;font-weight:800;letter-spacing:-.01em}
+.lead{font-size:18px;max-width:34ch;margin:0 0 28px;color:#cfe0f0}
+.badge{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;font-size:15px}
+.dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+/* aperçu dessiné de l'écran */
+.screen{display:grid;grid-template-columns:30% 1fr;border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 24px 60px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);aspect-ratio:16/10}
+.side{background:#04192b;padding:14px 10px;display:flex;flex-direction:column;gap:9px}
+.side i{display:block;height:10px;border-radius:5px;background:rgba(238,247,255,.18)}
+.side i.on{background:var(--blue)}
+.side i.top{width:60%;height:14px;background:rgba(238,247,255,.45);margin-bottom:8px}
+.pane{padding:16px;display:flex;flex-direction:column;gap:10px}
+.bar{height:22px;border-radius:7px;border:1px solid var(--line);background:light-dark(#fbfcfb,#0e3352)}
+.row{display:grid;grid-template-columns:1.4fr 1fr .7fr .5fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row b{display:block;height:9px;border-radius:5px;background:var(--soft)}
+.row.h b{background:light-dark(#c9d3dc,#2a5477)}
+.row s{display:block;height:9px;width:70%;border-radius:5px;background:var(--blue);opacity:.75}
+section{max-width:1240px;margin:0 auto;padding:clamp(32px,6vw,72px) clamp(16px,4vw,40px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+section h2{font-size:19px;margin:0 0 6px;color:light-dark(var(--navy),var(--sky))}
+section p{margin:0;color:var(--muted)}
+footer{padding-block:24px 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}section{grid-template-columns:minmax(0,1fr)}.lead{max-width:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <header><span class="mark" aria-hidden="true">CS</span>CoproScope</header>
+  <main>
+    <div>
+      <h1>L'outil du conseil syndical arrive bientôt.</h1>
+      <p class="lead">Les documents, les comptes et les travaux de votre copropriété, réunis au même endroit et vérifiés.</p>
+      <span class="badge"><span class="dot" aria-hidden="true"></span>Site en construction</span>
+    </div>
+    <div class="screen" role="img" aria-label="Aperçu dessiné de l'écran de CoproScope : un menu à gauche et un tableau à droite">
+      <div class="side"><i class="top"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pane">
+        <div class="bar"></div>
+        <div class="row h"><b></b><b></b><b></b><b></b></div>
+        <div class="row"><b></b><b></b><s></s><b></b></div>
+        <div class="row"><b></b><b></b><b></b><b></b></div>
+        <div class="row"><b></b><b></b><s></s><b></b></div>
+        <div class="row"><b></b><b></b><b></b><b></b></div>
+        <div class="row"><b></b><b></b><s></s><b></b></div>
+      </div>
+    </div>
+  </main>
+</div>
+<section>
+  <div><h2>Les documents</h2><p>Chaque pièce de la copropriété est rangée, et on voit tout de suite celles qui manquent.</p></div>
+  <div><h2>Les comptes</h2><p>Les comptes et le budget sont contrôlés avant l'assemblée générale.</p></div>
+  <div><h2>Les travaux</h2><p>Les chantiers, les contrats et les demandes au syndic sont suivis jusqu'au bout.</p></div>
+</section>
+<footer>© 2026 CoproScope</footer>
+</body>
+</html>
