@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le logiciel CoproScope</title>
+<meta name="claude:search" content="Page du logiciel CoproScope, à essayer sur une copropriété inventée, dans des cadres qui imitent l'application : recherche approximative, suivi des tickets et ticket écrit en une phrase, explorateur des documents, annuaire des copropriétaires, comptes contrôlés à plusieurs, chaîne de décision. Charte bleu pétrole, écrans au menu bleu nuit.">
+<meta name="description" content="Essayez CoproScope sur une copropriété inventée : recherche, tickets, documents, copropriétaires, comptes.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="demos.css">
+<link rel="stylesheet" href="aventure.css">
+<link rel="stylesheet" href="ticket.css">
+<style>
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+.jump a{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);font-weight:700;font-size:15px}
+.jump a:hover{border-color:var(--acc);color:var(--acc)}
+.f .intro{margin-bottom:28px}
+.f h2{font-size:clamp(30px,3.8vw,48px)}
+.sous{font-size:clamp(22px,2.4vw,30px);margin:48px 0 14px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.ideas .card h3{font-size:18px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="bete" viewBox="4 -14 248 278"><g stroke="var(--lbody)" stroke-width="10" stroke-linecap="round" fill="var(--lbody)"><path d="M118 34 L94 2" fill="none"/><circle cx="91" cy="-2" r="10"/><path d="M138 34 L162 2" fill="none"/><circle cx="165" cy="-2" r="10"/></g><g stroke="var(--lbody)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M64 108 L34 92 L14 128"/><path d="M192 108 L222 92 L242 128"/><path d="M64 164 L34 148 L14 184"/><path d="M192 164 L222 148 L242 184"/><path d="M64 220 L34 204 L14 240"/><path d="M192 220 L222 204 L242 240"/></g><path d="M128 18 L192 80 L192 256 L64 256 L64 80 Z" fill="var(--lbody)"/><path d="M64 80 L192 80" stroke="var(--bg)" stroke-width="5"/><g fill="#e8731a"><rect x="80" y="98" width="36" height="32" rx="3"/><rect x="140" y="98" width="36" height="32" rx="3"/><rect x="80" y="152" width="36" height="32" rx="3"/><rect x="140" y="152" width="36" height="32" rx="3"/><rect x="80" y="206" width="36" height="32" rx="3"/><rect x="140" y="206" width="36" height="32" rx="3"/></g></symbol>
+<symbol id="vote" viewBox="0 0 24 24"><path d="M4 21h16M6 17V9l6-5 6 5v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 12.5l2 2 3.5-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11h6M9 15h6M9 19h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="euro" viewBox="0 0 24 24"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10.5h9M4 13.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="miss" viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5" stroke-linejoin="round"/><path d="M10 10.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1v.6M12 17v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<nav class="top">
+  <div class="in">
+    <a class="logo" href="index.html" aria-label="CoproScope, accueil"><svg width="38" height="42"><use href="#bete"/></svg><span class="wm">Copro<br>Sc<span class="lo"></span>pe</span></a>
+    <a class="opt" href="index.html">Le manifeste</a>
+    <a class="opt" href="fonctions.html" aria-current="page">Le logiciel</a>
+    <a class="opt" href="index.html#route">Feuille de route</a>
+    <a class="btn p" href="index.html#aventure">Entrer dans l'aventure</a>
+  </div>
+</nav>
+
+<header class="band pet" id="haut" data-rail="Le logiciel" style="padding-bottom:44px">
+  <div class="in">
+    <h1>Essayez-le, <span class="sel">ici</span><span class="cur bl" aria-hidden="true"></span></h1>
+    <p class="lead" style="margin-top:22px">Les écrans de CoproScope, tels qu'ils sont aujourd'hui, à manipuler tout de suite. Rien à installer, tout est inventé : la copropriété, les pièces, les montants, les personnes.</p>
+    <div class="jump">
+      <a href="#recherche">La recherche</a><a href="#tickets">Les tickets</a><a href="#documents">Les documents</a><a href="#coproprietaires">Les copropriétaires</a><a href="#comptes">Les comptes</a><a href="#gouvernance">Les décisions</a>
+    </div>
+  </div>
+</header>
+
+<section class="band f" id="recherche" data-rail="La recherche">
+  <div class="in">
+    <h2>Un moteur de recherche <span class="hl">ultra puissant</span></h2>
+    <p class="lead intro">Accédez à toutes les infos de votre copro : résolutions, règlement de copropriété, état descriptif de division, contrats, factures, tickets. Trois lettres suffisent, « asb » trouve l'ascenseur B. Et depuis un résultat, tout se fait au clavier : le signe $ propose les actions.</p>
+    <div class="app">
+      <aside class="app-side" data-on=""></aside>
+      <div class="app-main">
+        <div class="app-top"><b>Rechercher</b><kbd>Ctrl</kbd><kbd>K</kbd> depuis n'importe quel écran · Résidence Les Platanes (fictive)</div>
+        <div class="app-body voile">
+          <div class="pal" id="pal">
+            <div class="pal-in"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#5c6b77" stroke-width="2"/><path d="M15 15l5 5" stroke="#5c6b77" stroke-width="2" stroke-linecap="round"/></svg><input type="search" value="asb" aria-label="Rechercher dans la copropriété" placeholder="Un nom, un lot, un ticket, une pièce…" autocomplete="off"></div>
+            <div class="pal-b"><div><div class="pal-h"></div><ul class="pal-res" aria-live="polite"></ul></div><div class="pal-p"></div></div>
+            <div class="pal-k"><span><kbd>↑</kbd><kbd>↓</kbd>parcourir</span><span><kbd>Entrée</kbd>ouvrir</span><span><kbd>$</kbd>les actions</span><span><kbd>/</kbd>les commandes</span><span><kbd>Échap</kbd>fermer</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Exemple inventé. Essayez « asb », « edd b14 », « regl » ou « res 12 », puis les flèches.</p>
+  </div>
+</section>
+
+<section class="band soft f" id="tickets" data-rail="Les tickets">
+  <div class="in">
+    <h2>Chaque problème suivi <span class="hl">jusqu'au bout</span></h2>
+    <p class="lead intro">N'oubliez rien, même quand le syndic ne répond pas. Chaque ticket dit qui doit agir, depuis quand et ce qui est attendu, et il relance pour vous.</p>
+    <div class="app">
+      <aside class="app-side" data-on="Tickets"></aside>
+      <div class="app-main">
+        <div class="app-top"><b>Tickets</b>Résidence Les Platanes (fictive) · 4 ouverts, 1 clos</div>
+        <div class="app-body scroll">
+          <table class="acc" id="tickets-t" style="min-width:640px"><thead><tr><th>N°</th><th>Ce qui se passe</th><th>Sorte</th><th>Urgence</th><th>Qui agit</th><th style="text-align:right">Depuis</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </div>
+    <h3 class="sous">Et pour en ouvrir un : quelques secondes, au clavier</h3>
+    <div data-ticket></div>
+    <p class="note">Exemple inventé, le scénario de la vidéo de présentation. Cliquez dans la barre pour essayer.</p>
+  </div>
+</section>
+
+<section class="band f" id="documents" data-rail="Les documents">
+  <div class="in">
+    <h2>Toutes les pièces, <span class="hl">rangées</span> et reliées</h2>
+    <p class="lead intro">Un arbre comme sur votre ordinateur : les assemblées avec leurs devis annexés, les comptes avec un dossier par exercice, les factures, les relevés. Chaque pièce est reliée à ce qu'elle concerne, et une pièce qu'on ne sait pas classer reste visible, jamais perdue.</p>
+    <div class="app">
+      <aside class="app-side" data-on="Documents"></aside>
+      <div class="app-main">
+        <div class="app-top"><b>Documents</b><span id="docs-fil"></span></div>
+        <div class="app-body ex" id="docs">
+          <div class="ex-tree"></div>
+          <div class="scroll"><table class="acc" id="docs-t" style="min-width:480px"><thead><tr><th>Pièce</th><th>Type</th><th>Dossier</th><th style="text-align:right">Date</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Exemple inventé.</p>
+  </div>
+</section>
+
+<section class="band soft f" id="coproprietaires" data-rail="Les copropriétaires">
+  <div class="in">
+    <h2>Qui est qui, <span class="hl">en un clic</span></h2>
+    <p class="lead intro">L'annuaire des copropriétaires : les lots, les tantièmes, le conseil syndical, les tickets de chacun. Le dossier de chaque copropriétaire s'ouvre d'un clic, et se corrige sur place.</p>
+    <div class="app">
+      <aside class="app-side" data-on="Copropriétaires"></aside>
+      <div class="app-main">
+        <div class="app-top"><b>Copropriétaires</b>Résidence Les Platanes (fictive) · cliquez une ligne</div>
+        <div class="app-body an" id="annuaire">
+          <div class="scroll"><table class="acc" style="min-width:520px"><thead><tr><th>Lot</th><th>Copropriétaire</th><th>Bât.</th><th style="text-align:right">Tantièmes</th><th>Rôle</th><th style="text-align:right" class="nf">Tickets</th></tr></thead><tbody></tbody></table></div>
+          <div class="fiche" id="fiche"></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Exemple inventé : les copropriétaires sont désignés par un numéro.</p>
+  </div>
+</section>
+
+<section class="band f" id="comptes" data-rail="Les comptes">
+  <div class="in">
+    <h2>Les comptes, contrôlés <span class="hl">à plusieurs</span></h2>
+    <p class="lead intro">Chaque membre du conseil syndical vérifie quand il veut. Chacun voit ce que les autres ont déjà regardé et les questions posées. Personne ne porte seul le contrôle.</p>
+    <div class="app">
+      <aside class="app-side" data-on="Contrôle"></aside>
+      <div class="app-main">
+        <div class="app-top"><b>Contrôle › Comptes</b>Exercice 2025 · vérifiez à votre tour</div>
+        <div class="app-body">
+          <div class="scroll"><table class="acc" id="comptes-t" style="min-width:640px"><thead><tr><th>Dépense</th><th style="text-align:right">Montant</th><th>Pièce</th><th>Vérifié par</th><th class="nf"></th></tr></thead><tbody></tbody></table></div>
+          <div class="prog"><span id="comptes-n"></span><span class="bar"><i id="comptes-bar"></i></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Exemple inventé. C, M et S sont trois membres fictifs du conseil syndical.</p>
+  </div>
+</section>
+
+<section class="band soft f" id="gouvernance" data-rail="Les décisions">
+  <div class="in">
+    <h2>De la décision à la preuve, <span class="hl">sans maillon perdu</span></h2>
+    <p class="lead intro">Pour chaque dépense votée, CoproScope relie la résolution, le devis, la facture et la réception des travaux. Vous validez chaque maillon ; celui qui manque devient une demande au syndic.</p>
+    <div class="app">
+      <aside class="app-side" data-on="Contrôle"></aside>
+      <div class="app-main">
+        <div class="app-top"><b>Contrôle › Gouvernance</b>Ravalement de la façade sur rue · cliquez pour valider</div>
+        <div class="app-body">
+          <div class="chain" id="chaine-l">
+            <div class="node"><div class="k"><svg width="20" height="20"><use href="#vote"/></svg></div><div><small>Procès-verbal d'assemblée · juin 2025</small><b>Résolution 12 votée</b></div><button type="button">Je valide</button></div>
+            <div class="wire"></div>
+            <div class="node"><div class="k"><svg width="20" height="20"><use href="#doc"/></svg></div><div><small>Devis signé · juillet 2025</small><b>46 900 €</b></div><button type="button">Je valide</button></div>
+            <div class="wire"></div>
+            <div class="node"><div class="k"><svg width="20" height="20"><use href="#euro"/></svg></div><div><small>Facture payée · novembre 2025</small><b>48 200 €</b><small class="ecart">1 300 € de plus que le devis</small></div><button type="button">Je valide</button></div>
+            <div class="wire"></div>
+            <div class="node miss"><div class="k"><svg width="20" height="20"><use href="#miss"/></svg></div><div><small>Procès-verbal de réception des travaux</small><b>Aucune pièce trouvée</b></div><button type="button">Demander au syndic</button></div>
+          </div>
+          <div class="ask" id="chaine-ask" hidden><b>Demande préparée :</b> pouvez-vous nous transmettre le procès-verbal de réception des travaux de ravalement, et nous expliquer l'écart de 1 300 € entre le devis et la facture ?</div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Exemple inventé.</p>
+  </div>
+</section>
+
+<section class="band pet f" id="modules" data-rail="Les modules">
+  <div class="in">
+    <h2>Il manque quelque chose ? <span class="sel">Ajoutez-le</span><span class="cur bl" aria-hidden="true"></span></h2>
+    <p class="lead intro">Écrivez un module, seul ou avec votre IA. Vous l'utilisez chez vous, tout de suite. S'il peut servir à d'autres copropriétés, vous le publiez.</p>
+    <div class="ideas">
+      <div class="card"><span class="tag">Idée de module</span><h3>Relevé des compteurs d'eau</h3><p>Chaque résident saisit son index, la répartition se calcule.</p></div>
+      <div class="card"><span class="tag">Idée de module</span><h3>Carnet d'entretien vivant</h3><p>Les interventions, les garanties et les prochaines échéances.</p></div>
+      <div class="card"><span class="tag">Idée de module</span><h3>Sinistres et assurance</h3><p>De la déclaration à l'indemnisation, sans rien oublier.</p></div>
+      <div class="card"><span class="tag">Idée de module</span><h3>Préparer l'assemblée</h3><p>Les questions à inscrire, les projets de résolution, le calendrier.</p></div>
+    </div>
+    <div class="ctas"><a class="btn p" href="index.html#aventure">Entrer dans l'aventure</a><a class="btn" href="https://github.com/bthollet/CoproScope">Voir le code</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="in">
+    <a class="logo" href="index.html" aria-label="CoproScope, accueil"><svg width="34" height="38"><use href="#bete"/></svg><span class="wm">Copro<br>Sc<span class="lo"></span>pe</span></a>
+    <span>Logiciel libre, licence AGPL-3.0</span>
+    <a href="index.html">Le manifeste</a>
+    <a href="index.html#aventure">Entrer dans l'aventure</a>
+    <a href="https://github.com/bthollet/CoproScope">Le code</a>
+  </div>
+</footer>
+
+<script src="ticket.js"></script>
+<script src="demos.js"></script>
+</body>
+</html>

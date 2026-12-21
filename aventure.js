@@ -1,0 +1,249 @@
+// « Entrer dans l'aventure » : la barre et sa liste d'aide, comme dans le produit.
+// 1. On coche une ou plusieurs envies ; à droite, « Les étapes » apparaissent, chacune avec les envies qu'elle sert.
+// 2. Entrée ouvre une boîte d'étapes, l'avancée visible en haut ; chaque étape se coche quand elle est faite.
+// 3. La dernière étape valide tout. Maquette : rien n'est envoyé ; le mot de passe n'est jamais affiché ni gardé.
+{
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const plat = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const MAIL = /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/;
+
+// La page Buy Me a Coffee du projet (donnée par la coordination le 21/12/2026). Un simple lien : aucune image de chez eux.
+const PAGE_DON = 'https://www.buymeacoffee.com/bthollet';
+const TEXTE_PARTAGE = 'Je soutiens CoproScope, un logiciel libre et gratuit pour reprendre la main sur notre copropriété : coproscope.org';
+const MEDIAS = ['Par e-mail', 'WhatsApp', 'LinkedIn', 'Facebook', 'Copier le lien'];
+const AVEC_MAIL = ['mot', 'sortie', 'beta', 'forum', 'asso', 'contact'];
+const ENVIES = [
+  { k: 'mot', t: 'Laisser un mot sur la page de CoproScope', court: 'Mot sur la page', d: 'Votre mot s’affiche sur le mur de cette page, après confirmation de votre adresse.', mots: 'mur message avis' },
+  { k: 'partager', t: 'Partager la page', court: 'Partage', d: 'Par e-mail, messagerie ou réseau social, plusieurs à la fois si vous voulez.', mots: 'envoyer inviter diffuser reseau' },
+  { k: 'sortie', t: 'Être prévenu de la sortie officielle', court: 'Prévenu à la sortie', d: 'Un seul message, le jour où le logiciel se télécharge.', mots: 'prevenir sortie telecharger version attente' },
+  { k: 'beta', t: 'Devenir bêta-testeur', court: 'Bêta', d: 'Testez sur votre copropriété, accompagné pour l’installation.', mots: 'tester essayer beta' },
+  { k: 'forum', t: "M'inscrire au futur forum d'entraide", court: 'Forum', d: 'Votre compte vous attendra à l’ouverture du forum.', mots: 'forum entraide communaute questions' },
+  { k: 'asso', t: 'Promettre d’adhérer à la future association', court: 'Association', d: 'Vous serez invité à sa création. Rien à payer aujourd’hui.', mots: 'association adherer promesse regles transparence' },
+  { k: 'contact', t: 'Nous contacter', court: 'Contact', d: 'Poser une question, partager une idée.', mots: 'contact question ecrire message idee' },
+  { k: 'don', t: 'Faire un don', court: 'Don', d: 'Offrir un café au projet sur Buy Me a Coffee, une plateforme de dons aux développeurs.', mots: 'don soutenir cafe financer aider buy coffee' }
+];
+const court = k => ENVIES.find(e => e.k === k).court;
+// La vraie liste d'attente (Listmonk, double confirmation) : son adresse vient de config.js, jamais d'ici.
+const CONF = window.COPROSCOPE || {};
+const VERS_LA_LISTE = ['sortie', 'beta'];
+let listeUuid = null;
+async function inscrire(email, nom) {
+  if (!CONF.liste) throw new Error('liste non réglée');
+  if (!listeUuid) {
+    const r = await fetch(CONF.liste + '/api/public/lists'); if (!r.ok) throw new Error('listes ' + r.status);
+    listeUuid = (await r.json())[0]?.uuid; if (!listeUuid) throw new Error('aucune liste publique');
+  }
+  const r = await fetch(CONF.liste + '/api/public/subscription', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, name: nom || '', list_uuids: [listeUuid] }) });
+  if (!r.ok) throw new Error('inscription ' + r.status);
+  return (await r.json())?.data?.has_optin;
+}
+// Les étapes : chacune sait pour quelles envies elle sert, et quand elle est faite
+const ETAPES = [
+  { id: 'mot', court: 'Votre mot', lib: 'Écrire le mot à laisser sur CoproScope', t: 'zone', ph: 'Ce que j’attends de CoproScope…', pour: ['mot'], fait: r => r.mot },
+  { id: 'message', court: 'Message', lib: 'Écrire votre message', t: 'zone', ph: 'Bonjour, …', pour: ['contact'], fait: r => r.message },
+  { id: 'media', court: 'Moyens de partage', lib: 'Cocher les moyens de partage', t: 'multi', options: MEDIAS, pour: ['partager'], fait: r => r.media?.length },
+  { id: 'partage', court: 'Mot de partage', lib: 'Écrire le mot de partage', t: 'zone', defaut: TEXTE_PARTAGE, pour: ['partager'], si: r => !r.media || r.media.some(m => m !== 'Copier le lien'), fait: r => r.partage },
+  { id: 'invites', court: 'Invités', lib: 'Saisir les adresses de vos invités', t: 'invites', pour: ['partager'], si: r => r.media?.includes('Par e-mail'), fait: (r, inv) => inv.length },
+  { id: 'mail', court: 'Adresse', lib: 'Saisir mon adresse e-mail', t: 'mail', pour: AVEC_MAIL, fait: r => r.mail },
+  { id: 'nom', court: 'Pseudonyme', lib: 'Choisir mon pseudonyme', t: 'texte', pour: ['forum'], fait: r => r.nom },
+  { id: 'nom', court: 'Signature', lib: 'Signer mon mot (facultatif)', t: 'texte', libre: true, ph: 'Votre prénom ou un pseudonyme', pour: ['mot'], si: (r, c) => !c.has('forum'), fait: r => r.nomVu },
+  { id: 'role', court: 'Votre rôle', lib: 'Indiquer mon rôle dans la copropriété', t: 'pastilles', options: ['Membre du conseil syndical', 'Copropriétaire', 'Syndic bénévole', 'Syndic professionnel'], pour: ['beta'], fait: r => r.role },
+  { id: 'compte', court: 'Compte', lib: 'Créer mon compte CoproScope ?', t: 'pastilles', options: ['Oui, créer mon compte', 'Pas maintenant'], pour: AVEC_MAIL, si: (r, c) => !c.has('forum'), fait: r => r.compte },
+  { id: 'mdp', court: 'Mot de passe', lib: 'Choisir un mot de passe', t: 'mdp', pour: ['forum', ...AVEC_MAIL], si: (r, c) => c.has('forum') || r.compte === 'Oui, créer mon compte', fait: r => r.mdp },
+  { id: 'don', court: 'Don', lib: 'Offrir un café sur Buy Me a Coffee', t: 'don', pour: ['don'], fait: r => r.don }
+];
+const TASSE = '<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12h17v7a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z" fill="#ffdd00" stroke="#14232a" stroke-width="2"/><path d="M23 14h2.5a3.5 3.5 0 0 1 0 7H23" fill="none" stroke="#14232a" stroke-width="2"/><path d="M11 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5" fill="none" stroke="#14232a" stroke-width="2" stroke-linecap="round"/></svg>';
+
+// En ligne, tant que la liste n'existe pas (config.js : liste vide) : un message simple, sans champ qui ne marche pas.
+function bientot(f) {
+  f.innerHTML = `<div class="av-bientot"><p class="av-b1">Les inscriptions ouvrent bientôt. Revenez nous voir.</p>
+    <p>Être prévenu de la sortie, devenir bêta-testeur, rejoindre le forum ou la future association : tout s'ouvrira ici.</p>
+    <div class="av-b2"><a class="av-don" target="_blank" rel="noopener">${TASSE}<span>Offrir un café sur Buy Me a Coffee</span></a><span>Buy Me a Coffee est une plateforme de petits dons aux développeurs. Le paiement se fait chez eux, jamais sur ce site.</span></div></div>`;
+  f.querySelector('.av-don').href = PAGE_DON;
+  const sec = f.closest('section, main');
+  sec?.querySelectorAll('.intro, .compte, #wall, #wall + .note, .suite, .suite + .note').forEach(x => { x.hidden = true; });
+  $$('[data-av]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }));
+}
+
+function monter(f) {
+  if (!CONF.liste) return bientot(f);
+  f.innerHTML = `<div class="av-grid"><div class="av-main">
+      <div class="av-line"><span class="pr">$</span><span class="av-toks"></span><input class="av-in" type="text" autocomplete="off" spellcheck="false" aria-label="Comment voulez-vous entrer dans l'aventure ?"></div>
+      <div class="av-pan"><div class="tv-sh"><b>/</b><span>Mes envies</span><em>plusieurs choix possibles</em></div><ul role="listbox" aria-multiselectable="true"></ul>
+        <div class="av-pied"><span class="av-compte-envies"></span><button type="button" class="btn p av-go">Continuer</button></div></div>
+      <div class="av-box" hidden><ol class="av-steps"></ol><div class="av-q"><label class="av-ql"></label><div class="av-champ"></div><p class="av-astuce"></p></div>
+        <div class="av-nav"><button type="button" class="av-ret">Retour</button><button type="button" class="btn p av-suiv">Suivant</button></div></div>
+    </div>
+    <div class="av-side"><div class="tv-t">Les étapes</div><div class="av-taches"></div><p class="av-vide">Cochez une ou plusieurs envies : les étapes nécessaires s'affichent ici.</p></div></div>
+    <p class="av-msg" role="status" hidden></p>
+    <p class="av-rgpd">Votre adresse sert uniquement à vous prévenir de la sortie et des places de bêta. Vous pouvez vous désinscrire en un clic dans chaque mail. <a target="_blank" rel="noopener">Vos données personnelles</a></p>`;
+  const lienDonnees = f.querySelector('.av-rgpd a'); lienDonnees.href = CONF.confidentialite || '#';
+  const inp = $('.av-in', f), toks = $('.av-toks', f), pan = $('.av-pan', f), ul = $('ul', pan), box = $('.av-box', f), champ = $('.av-champ', f), taches = $('.av-taches', f), msg = $('.av-msg', f);
+  let choisis = new Set(), rep = {}, invites = [], liste = [], on = 0, actives = [], i = 0;
+  const faits = new Set();
+  const dire = (t, err) => { msg.textContent = t; msg.hidden = !t; msg.classList.toggle('err', !!err); };
+  const etapesActives = () => ETAPES.filter(s => s.pour.some(k => choisis.has(k)) && (!s.si || s.si(rep, choisis)));
+
+  // La colonne de droite : les étapes, chacune avec les envies qu'elle sert, cochée quand elle est faite
+  const colonne = flash => {
+    taches.textContent = '';
+    etapesActives().forEach((s, j) => {
+      const ok = !!s.fait(rep, invites), b = el('div', 'av-env' + (ok ? ' fait' : '') + (!box.hidden && j === i ? ' ici' : '') + (flash ? ' flash' : ''));
+      b.append(el('b', ok ? 'ok' : 'att', s.lib));
+      const tags = el('span', 'av-tags'); s.pour.filter(k => choisis.has(k)).forEach(k => tags.append(el('i', '', court(k)))); b.append(tags);
+      taches.append(b);
+    });
+    $('.av-vide', f).hidden = choisis.size > 0;
+  };
+  const puces = () => {
+    toks.textContent = '';
+    ENVIES.filter(e => choisis.has(e.k)).forEach(e => { const p = el('span', 'chip'); p.append(el('i', '', '/'), e.t); toks.append(p, ' '); });
+    inp.placeholder = choisis.size ? (box.hidden ? 'Une autre envie ? ou Entrée pour continuer' : '') : 'Saisissez ici comment vous voulez entrer dans l’aventure…';
+  };
+
+  // La liste d'aide sous la barre
+  const proposer = () => {
+    const q = plat(inp.value.replace(/^\//, '').trim());
+    liste = ENVIES.filter(e => !q || q.split(/\s+/).every(m => plat(e.t + ' ' + e.mots).includes(m)));
+    on = Math.min(on, Math.max(liste.length - 1, 0)); ul.textContent = '';
+    if (!liste.length) ul.append(el('li', 'vide', 'Rien ne correspond. Essayez « mot », « partager », « bêta » ou « forum ».'));
+    liste.forEach((e, j) => {
+      const li = el('li', (j === on ? 'on ' : '') + (choisis.has(e.k) ? 'coche' : '')); li.setAttribute('role', 'option'); li.setAttribute('aria-selected', choisis.has(e.k));
+      const txt = el('span', 'lib'); txt.append(el('b', '', e.t), el('small', '', e.d));
+      li.append(el('span', 'case'), txt); if (faits.has(e.k)) li.append(el('em', 'fait', 'fait'));
+      li.addEventListener('mousedown', ev => { ev.preventDefault(); basculer(e.k); });
+      li.addEventListener('mouseenter', () => { on = j; $$('li', ul).forEach((x, k) => x.classList.toggle('on', k === on)); });
+      ul.append(li);
+    });
+    const n = etapesActives().length;
+    $('.av-compte-envies', f).textContent = choisis.size ? `${choisis.size} envie${choisis.size > 1 ? 's' : ''} · ${n} étape${n > 1 ? 's' : ''} · Entrée pour continuer` : 'Cochez ce qui vous tente, puis Entrée.';
+    $('.av-go', f).disabled = !choisis.size;
+  };
+  const basculer = k => { choisis.has(k) ? choisis.delete(k) : choisis.add(k); inp.value = ''; dire(''); puces(); proposer(); colonne(); inp.focus(); };
+
+  // La boîte d'étapes
+  const ouvrir = () => { if (!choisis.size) return dire('Cochez au moins une envie dans la liste.', true); pan.hidden = true; box.hidden = false; i = 0; dire(''); puces(); etape(); };
+  const fermer = () => { box.hidden = true; pan.hidden = false; puces(); proposer(); colonne(); inp.focus(); };
+  const etape = () => {
+    actives = [...etapesActives(), { id: 'fin', court: 'Valider', lib: 'Tout est prêt', t: 'fin', pour: [] }]; i = Math.min(i, actives.length - 1);
+    const st = actives[i], ol = $('.av-steps', f); ol.textContent = '';
+    actives.forEach((s, j) => { const li = el('li', j < i ? 'fait' : j === i ? 'ici' : ''); const b = el('button', '', s.court); b.type = 'button'; b.disabled = j > i; b.addEventListener('click', () => { i = j; etape(); }); li.append(b); ol.append(li); });
+    const pour = st.pour.filter(k => choisis.has(k)).map(court);
+    $('.av-ql', f).textContent = `Étape ${i + 1} sur ${actives.length} · ${st.lib}` + (pour.length ? ` (pour : ${pour.join(', ')})` : '');
+    champ.textContent = ''; $('.av-astuce', f).textContent = '';
+    const id = 'av-' + st.id + '-' + Math.random().toString(36).slice(2, 7); $('.av-ql', f).htmlFor = id;
+    let focus = null;
+    if (st.t === 'zone') { const z = el('textarea'); z.id = id; z.rows = 3; z.placeholder = st.ph || ''; z.value = rep[st.id] ?? st.defaut ?? ''; z.addEventListener('input', () => { z.style.height = 'auto'; z.style.height = z.scrollHeight + 'px'; }); champ.append(z); focus = z; $('.av-astuce', f).textContent = 'Entrée pour continuer · Maj + Entrée pour aller à la ligne'; }
+    if (st.t === 'texte' || st.t === 'mail' || st.t === 'mdp') {
+      const x = el('input'); x.id = id; x.type = st.t === 'mail' ? 'email' : st.t === 'mdp' ? 'password' : 'text';
+      x.autocomplete = st.t === 'mail' ? 'email' : st.t === 'mdp' ? 'new-password' : 'nickname'; x.placeholder = st.ph || (st.t === 'mail' ? 'vous@example.org' : st.t === 'mdp' ? '8 caractères au moins' : '');
+      if (st.t !== 'mdp') x.value = rep[st.id] || ''; champ.append(x); focus = x;
+      $('.av-astuce', f).textContent = st.t === 'mdp' ? 'Le mot de passe reste masqué. Maquette : il n’est ni gardé, ni envoyé.' : st.libre ? 'Entrée pour passer' : 'Entrée pour continuer';
+    }
+    if (st.t === 'pastilles' || st.t === 'multi') {
+      const multi = st.t === 'multi', d = el('div', 'av-pills'); d.setAttribute('role', multi ? 'group' : 'radiogroup');
+      st.options.forEach((o, j) => {
+        const b = el('button', '', o); b.type = 'button'; b.setAttribute(multi ? 'aria-pressed' : 'aria-checked', multi ? !!rep[st.id]?.includes(o) : rep[st.id] === o); if (!multi) b.setAttribute('role', 'radio');
+        b.addEventListener('click', () => {
+          if (multi) { const v = new Set(rep[st.id] || []); v.has(o) ? v.delete(o) : v.add(o); rep[st.id] = [...v]; b.setAttribute('aria-pressed', v.has(o)); colonne(); }
+          else { rep[st.id] = o; colonne(); suivant(); }
+        });
+        d.append(b); if (j === 0) focus = b;
+      });
+      champ.append(d); $('.av-astuce', f).textContent = multi ? 'Cochez un ou plusieurs moyens, puis Suivant' : 'Cliquez un choix';
+    }
+    if (st.t === 'invites') {
+      const d = el('div', 'av-invites'); const x = el('input'); x.id = id; x.type = 'text'; x.inputMode = 'email'; x.placeholder = 'ami@example.org, voisine@example.org';
+      const dess = () => { $$('.mc', d).forEach(m => m.remove()); invites.forEach(m => { const p = el('span', 'mc', m); const k = el('button', '', '×'); k.type = 'button'; k.setAttribute('aria-label', 'Retirer ' + m); k.addEventListener('click', () => { invites = invites.filter(v => v !== m); dess(); colonne(); }); p.append(k); d.insertBefore(p, x); }); };
+      x.addEventListener('input', () => { if (/[,;]/.test(x.value)) { ajouter(x.value); x.value = ''; dess(); colonne(); } });
+      x.addEventListener('blur', () => { if (x.value.trim()) { ajouter(x.value); x.value = ''; dess(); colonne(); } });
+      d.append(x); champ.append(d); dess(); focus = x; $('.av-astuce', f).textContent = 'Une virgule après chaque adresse';
+    }
+    if (st.t === 'don') {
+      const d = el('div', 'av-donb');
+      d.append(el('p', '', 'Buy Me a Coffee est une plateforme qui permet de faire un petit don à des développeurs et à des créateurs : le prix d’un café, ou plus. Le paiement se fait chez eux, jamais sur ce site.'));
+      const a = el('a', 'av-don'); a.href = PAGE_DON; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = TASSE; a.append(el('span', '', 'Offrir un café sur Buy Me a Coffee'));
+      a.addEventListener('click', () => { rep.don = true; colonne(); }); d.append(a); champ.append(d); focus = a;
+      $('.av-astuce', f).textContent = 'La page s’ouvre à côté. Puis Suivant.';
+    }
+    if (st.t === 'fin') {
+      const u = el('ul', 'av-recap');
+      ENVIES.filter(e => choisis.has(e.k)).forEach(e => u.append(el('li', '', e.t)));
+      if (rep.mail) u.append(el('li', 'sous', 'Adresse : ' + rep.mail)); if (rep.media?.length) u.append(el('li', 'sous', 'Partage : ' + rep.media.join(', ')));
+      if (invites.length) u.append(el('li', 'sous', `${invites.length} invité${invites.length > 1 ? 's' : ''}`)); if (rep.mdp) u.append(el('li', 'sous', 'Compte : mot de passe choisi'));
+      champ.append(u); $('.av-astuce', f).textContent = rep.mail && VERS_LA_LISTE.some(k => choisis.has(k)) ? 'Entrée ou Valider : votre adresse part vers la liste d’attente, un mail vous demandera de confirmer.' : 'Entrée ou Valider. Maquette : rien n’est envoyé.';
+    }
+    $('.av-suiv', f).textContent = st.t === 'fin' ? 'Valider' : 'Suivant';
+    $('.av-ret', f).textContent = i === 0 ? 'Modifier mes envies' : 'Retour';
+    focus?.focus(); colonne();
+  };
+  const ajouter = v => v.split(/[,;\s]+/).filter(Boolean).forEach(m => { if (MAIL.test(m)) { if (!invites.includes(m)) invites.push(m); } else dire(`« ${m} » n'est pas une adresse complète.`, true); });
+  const suivant = () => {
+    const st = actives[i], x = $('input, textarea', champ), v = x?.value.trim() ?? '';
+    if (st.t === 'zone') { if (!v) return dire('Il manque votre texte.', true); rep[st.id] = v; }
+    if (st.t === 'texte') { if (!v && !st.libre) return dire('Il manque votre pseudonyme.', true); if (v) rep[st.id] = v; else delete rep[st.id]; if (st.libre) rep.nomVu = true; }
+    if (st.t === 'mail') { if (!MAIL.test(v)) return dire('Il manque une adresse e-mail valide.', true); rep.mail = v; }
+    if (st.t === 'mdp') { if (v.length < 8) return dire('Au moins 8 caractères.', true); rep.mdp = true; x.value = ''; }
+    if (st.t === 'invites') { if (v) ajouter(v); if (!invites.length) return dire('Tapez au moins une adresse.', true); }
+    if (st.t === 'pastilles' && !rep[st.id]) return dire('Choisissez une réponse.', true);
+    if (st.t === 'multi' && !rep[st.id]?.length) return dire('Cochez au moins un moyen de partage.', true);
+    if (st.t === 'don') rep.don = true;
+    if (st.t === 'fin') return valider();
+    dire(''); i++; etape();
+  };
+  const reculer = () => { if (i === 0) return fermer(); i--; dire(''); etape(); };
+
+  const valider = () => {
+    if (rep.media?.includes('Copier le lien')) navigator.clipboard?.writeText('https://coproscope.org').catch(() => {});
+    if (choisis.has('mot')) {
+      const mur = $('#wall');
+      if (mur) {
+        const carte = el('div', 'mot pop'); carte.style.setProperty('--r', (Math.random() * 3 - 1.5).toFixed(1) + 'deg');
+        carte.append(el('p', '', '« ' + rep.mot + ' »'), el('small', '', rep.nom || 'Anonyme'), el('span', 'attente', 'En attente : confirmez votre adresse'));
+        $('.vide', mur)?.remove(); mur.prepend(carte);
+        const n = $$('.mot', mur).length; if ($('#mur-n')) $('#mur-n').textContent = n; if ($('#mur-t')) $('#mur-t').textContent = n > 1 ? 'mots sur le mur' : 'mot sur le mur';
+      }
+    }
+    const versListe = rep.mail && VERS_LA_LISTE.some(k => choisis.has(k));
+    const maquette = ['mot', 'partager', 'forum', 'asso', 'contact'].filter(k => choisis.has(k)).map(court);
+    const reste = maquette.length ? ` (${maquette.join(', ')} : encore une maquette, rien n’est parti.)` : '';
+    const finir = texte => { colonne(true); choisis.forEach(k => faits.add(k)); dire(texte); setTimeout(() => { choisis = new Set(); rep = {}; invites = []; fermer(); }, 2600); };
+    if (!versListe) return finir('C’est noté.' + (reste || ' Maquette : rien n’est envoyé.') + ' Et maintenant ?');
+    const bouton = $('.av-suiv', f); bouton.disabled = true; dire('Inscription en cours…');
+    inscrire(rep.mail, rep.nom)
+      .then(() => finir('Vérifiez votre boîte : un mail vous demande de confirmer votre inscription. Vous ne serez inscrit qu’après avoir cliqué.' + reste))
+      .catch(() => dire('L’inscription n’a pas pu partir. Réessayez dans un moment : vos réponses sont gardées.', true))
+      .finally(() => { bouton.disabled = false; });
+  };
+
+  inp.addEventListener('input', () => { if (!box.hidden) fermer(); on = 0; dire(''); proposer(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' && liste.length) { on = (on + 1) % liste.length; proposer(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp' && liste.length) { on = (on - 1 + liste.length) % liste.length; proposer(); e.preventDefault(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (inp.value.replace(/^\//, '').trim() && liste[on]) basculer(liste[on].k); else if (box.hidden) ouvrir(); }
+    else if (e.key === ' ' && !inp.value && liste[on]) { e.preventDefault(); basculer(liste[on].k); }
+    else if (e.key === 'Backspace' && !inp.value && choisis.size) { e.preventDefault(); const der = ENVIES.filter(x => choisis.has(x.k)).pop(); basculer(der.k); }
+  });
+  inp.addEventListener('focus', () => { if (!box.hidden) fermer(); });
+  champ.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !(e.target.tagName === 'BUTTON' || e.target.tagName === 'A')) { e.preventDefault(); suivant(); }
+    if (e.key === 'Escape') reculer();
+  });
+  $('.av-go', f).addEventListener('click', ouvrir);
+  $('.av-suiv', f).addEventListener('click', suivant);
+  $('.av-ret', f).addEventListener('click', reculer);
+  f.addEventListener('submit', e => e.preventDefault());
+  puces(); proposer(); colonne();
+
+  // Les boutons de la page (« Devenir bêta-testeur »…) cochent l'envie correspondante
+  $$('[data-av]').forEach(b => b.addEventListener('click', e => {
+    const k = { attente: 'sortie', ecrire: 'contact' }[b.dataset.av] || b.dataset.av; if (!ENVIES.some(x => x.k === k)) return;
+    e.preventDefault(); if (!box.hidden) fermer(); if (!choisis.has(k)) choisis.add(k);
+    f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    puces(); proposer(); colonne(); inp.focus({ preventScroll: true });
+  }));
+}
+$$('form.av').forEach(monter);
+}
