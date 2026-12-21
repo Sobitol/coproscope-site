@@ -27,15 +27,19 @@ const ENVIES = [
 const court = k => ENVIES.find(e => e.k === k).court;
 // La vraie liste d'attente (Listmonk, double confirmation) : son adresse vient de config.js, jamais d'ici.
 const CONF = window.COPROSCOPE || {};
-const VERS_LA_LISTE = ['sortie', 'beta'];
-let listeUuid = null;
-async function inscrire(email, nom) {
+// Chaque envie a SA liste, trouvée par son nom (jamais par sa position dans la réponse du serveur).
+const LISTES = { sortie: 'Liste d\u2019attente CoproScope', beta: 'Bêta-testeurs CoproScope' };
+const VERS_LA_LISTE = Object.keys(LISTES);
+const nomPlat = s => plat(String(s)).replace(/[\u2019']/g, '\u2019').trim();
+class ListeIntrouvable extends Error {}
+async function inscrire(email, nom, envies) {
   if (!CONF.liste) throw new Error('liste non réglée');
-  if (!listeUuid) {
-    const r = await fetch(CONF.liste + '/api/public/lists'); if (!r.ok) throw new Error('listes ' + r.status);
-    listeUuid = (await r.json())[0]?.uuid; if (!listeUuid) throw new Error('aucune liste publique');
-  }
-  const r = await fetch(CONF.liste + '/api/public/subscription', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, name: nom || '', list_uuids: [listeUuid] }) });
+  const r0 = await fetch(CONF.liste + '/api/public/lists'); if (!r0.ok) throw new Error('listes ' + r0.status);
+  const publiques = await r0.json();
+  const uuids = envies.filter(k => LISTES[k]).map(k => publiques.find(l => nomPlat(l.name) === nomPlat(LISTES[k]))?.uuid);
+  // Une seule liste manquante : on n'inscrit à rien plutôt qu'à moitié
+  if (!uuids.length || uuids.some(u => !u)) throw new ListeIntrouvable();
+  const r = await fetch(CONF.liste + '/api/public/subscription', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, name: nom || '', list_uuids: uuids }) });
   if (!r.ok) throw new Error('inscription ' + r.status);
   return (await r.json())?.data?.has_optin;
 }
@@ -206,9 +210,11 @@ function monter(f) {
     const finir = texte => { colonne(true); choisis.forEach(k => faits.add(k)); dire(texte); setTimeout(() => { choisis = new Set(); rep = {}; invites = []; fermer(); }, 2600); };
     if (!versListe) return finir('C’est noté.' + (reste || ' Maquette : rien n’est envoyé.') + ' Et maintenant ?');
     const bouton = $('.av-suiv', f); bouton.disabled = true; dire('Inscription en cours…');
-    inscrire(rep.mail, rep.nom)
+    inscrire(rep.mail, rep.nom, VERS_LA_LISTE.filter(k => choisis.has(k)))
       .then(() => finir('Vérifiez votre boîte : un mail vous demande de confirmer votre inscription. Vous ne serez inscrit qu’après avoir cliqué.' + reste))
-      .catch(() => dire('L’inscription n’a pas pu partir. Réessayez dans un moment : vos réponses sont gardées.', true))
+      .catch(e => e instanceof ListeIntrouvable
+        ? dire('Cette inscription n’est pas disponible pour le moment : rien n’a été enregistré. Revenez nous voir.')
+        : dire('L’inscription n’a pas pu partir. Réessayez dans un moment : vos réponses sont gardées.', true))
       .finally(() => { bouton.disabled = false; });
   };
 
@@ -240,4 +246,24 @@ function monter(f) {
   }));
 }
 $$('form.av').forEach(monter);
+
+// Les deux compteurs : inscrits CONFIRMÉS seulement, lus dans compteurs.json (adresse dans config.js), jamais une adresse.
+// Masqués tant que les inscriptions sont fermées, ou si le fichier manque ou se lit mal : aucun chiffre inventé.
+const blocs = $$('[data-compteurs]');
+if (blocs.length && CONF.liste && CONF.compteurs) {
+  fetch(CONF.compteurs, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(c => {
+    const bon = n => Number.isInteger(n) && n >= 0;
+    if (!c || !bon(c.attente) || !bon(c.testeurs)) return;
+    const [a, m, j] = String(c.mis_a_jour || '').split('-');
+    const date = /^\d{4}$/.test(a) && /^\d{2}$/.test(m) && /^\d{2}$/.test(j) ? `chiffres au ${j}/${m}/${a}, inscriptions confirmées` : 'inscriptions confirmées';
+    blocs.forEach(b => {
+      b.querySelector('[data-c="attente"]').textContent = c.attente;
+      b.querySelector('[data-c="attente-l"]').textContent = 'en liste d\u2019attente';
+      b.querySelector('[data-c="testeurs"]').textContent = c.testeurs;
+      b.querySelector('[data-c="testeurs-l"]').textContent = c.testeurs > 1 ? 'bêta-testeurs' : 'bêta-testeur';
+      b.querySelector('[data-c="date"]').textContent = date;
+      b.hidden = false;
+    });
+  }).catch(() => {});
+}
 }

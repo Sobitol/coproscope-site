@@ -151,3 +151,11 @@ footer .wm{font-size:17px;color:var(--ink)}
 .pet .pt{color:#fff}
 .pt:hover{background:#ffffff1f}
 .pt-ok{font-size:13px;font-weight:600;min-height:1em}
+
+/* Les deux compteurs (inscrits confirmés, lus dans compteurs.json) */
+.compteurs{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 28px;margin:22px 0}
+.compteurs[hidden]{display:none}
+.compteurs>div{display:flex;align-items:baseline;gap:8px}
+.compteurs b{font-size:clamp(32px,4vw,48px);font-weight:800;line-height:1;color:var(--org)}
+.compteurs span{font-weight:700}
+.compteurs small{width:100%;font-size:13px;opacity:.8}
