@@ -10,7 +10,6 @@
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="demos.css">
 <link rel="stylesheet" href="aventure.css">
-<link rel="stylesheet" href="ticket.css">
 <style>
 .hero{position:relative;overflow:hidden}
 .hero h1{max-width:12em}
@@ -28,11 +27,6 @@
 .loi p{color:var(--mut);font-size:15px}
 @media(max-width:560px){.loi .fl{grid-template-columns:minmax(0,1fr)}.loi .fl div::before{display:none}}
 .net{width:100%;height:auto}
-.evo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin-top:26px}
-.evo>div{border-radius:16px;padding:18px;background:var(--card);border:1px solid var(--line)}
-.evo>div p{color:var(--mut);font-size:15px;margin-top:4px}
-.evo>span{font-size:26px;font-weight:800;color:var(--org)}
-@media(max-width:760px){.evo{grid-template-columns:minmax(0,1fr)}.evo>span{transform:rotate(90deg);justify-self:center}}
 .pas .card a{display:inline-block;margin-top:12px;font-weight:700}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
 .tri h2{font-size:clamp(40px,5.4vw,72px);margin-bottom:14px}
@@ -66,7 +60,7 @@
   <div class="in">
     <h1>La copro, c'est<br><span class="barre">l'affaire des experts</span><br><span class="sel" style="white-space:nowrap">la vôtre</span><span class="cur bl" aria-hidden="true"></span></h1>
     <p class="lead">CoproScope rend la gestion de la copropriété aux copropriétaires, par les copropriétaires. Un logiciel libre et gratuit pour lire le dossier, relier chaque dépense à sa décision et contrôler, ensemble.</p>
-    <div class="ctas"><a class="btn p" href="#aventure">Entrer dans l'aventure</a><a class="btn" href="#ticket">Le voir en action</a></div>
+    <div class="ctas"><a class="btn p" href="#aventure">Entrer dans l'aventure</a><a class="btn" href="fonctions.html#tickets">Le voir en action</a></div>
     <div class="partage" aria-label="Partager la page">
       <span>Partager</span>
       <button type="button" class="pt" data-copier="https://coproscope.org" aria-label="Copier le lien de la page" title="Copier le lien"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -82,18 +76,16 @@
 
 <section class="band" id="triptyque" data-rail="Mémoire, contrôle, action">
   <div class="in tri">
-    <div><h2><span class="hl">Mémoire</span></h2><p class="lead">Tout garder, tout relier, tout retrouver en trois lettres. Pour chaque chose : pourquoi elle est là, son histoire, les décisions prises et ce qu'elle a coûté.</p><a href="fonctions.html#documents">Les documents, la recherche</a></div>
-    <div><h2><span class="hl">Contrôle</span></h2><p class="lead">Vérifier et rapprocher : chaque dépense reliée à sa décision et à sa pièce. Ce qui est établi, ce qui manque, sans jamais conclure plus que les pièces.</p><a href="fonctions.html#comptes">Les comptes, les décisions</a></div>
-    <div><h2><span class="hl">Action</span></h2><p class="lead">Ce qui manque devient une demande au syndic ; ce qui casse, un ticket suivi jusqu'au bout. En une phrase, ensemble.</p><a href="fonctions.html#tickets">Les tickets, les demandes</a></div>
+    <div><h2><span class="hl">Mémoire</span></h2><p class="lead">Tout garder et tout retrouver : chaque pièce avec son histoire, ses décisions et ce qu'elle a coûté.</p><a href="fonctions.html#recherche">La recherche, les documents</a></div>
+    <div><h2><span class="hl">Contrôle</span></h2><p class="lead">Vérifier ensemble chaque dépense, sa décision et sa pièce, sans jamais conclure plus que les pièces.</p><a href="fonctions.html#comptes">Les comptes, les décisions</a></div>
+    <div><h2><span class="hl">Action</span></h2><p class="lead">Ce qui manque ou ce qui casse devient une demande suivie jusqu'au bout, en une phrase.</p><a href="fonctions.html#tickets">Les tickets, les demandes</a></div>
   </div>
 </section>
 
 <section class="band soft" id="ticket" data-rail="Agir vite">
   <div class="in">
     <h2>Agir en <span class="hl">quelques secondes</span></h2>
-    <p class="lead intro">Écrivez comme vous parlez. Un signe donne l'ordre, la suite se complète, et le ticket se remplit tout seul à droite : la dépense affectée, les pièces attendues, le bon bouton pour prévenir. Regardez, puis cliquez dans la barre et essayez.</p>
-    <div data-ticket></div>
-    <p class="note">Copropriété inventée. Le même scénario que la vidéo de présentation.</p>
+    <p class="lead intro">Écrivez comme vous parlez : le ticket se remplit tout seul, et les bonnes personnes sont prévenues. <a href="fonctions.html#tickets">Le voir en action</a></p>
   </div>
 </section>
 
@@ -159,12 +151,7 @@
     </div>
     <div class="ia-ctl"><button type="button">Rejouer</button><span class="note" style="margin:0">Exemple inventé. Les personnes n'existent pas.</span></div>
 
-    <h3 style="font-size:clamp(24px,2.6vw,32px);margin-top:56px">Et le logiciel évolue avec vous</h3>
-    <div class="evo">
-      <div><b>Chez moi</b><p>Je demande à mon IA un module : le relevé des compteurs d'eau. Je l'utilise tout de suite.</p></div><span>→</span>
-      <div><b>Je publie</b><p>Il peut servir à d'autres : je le partage, sous licence libre.</p></div><span>→</span>
-      <div><b>Chez tous</b><p>Chaque copropriété peut l'ajouter. CoproScope grandit avec ceux qui s'en servent.</p></div>
-    </div>
+    <p class="lead" style="margin-top:44px">Votre IA peut aussi écrire des modules pour vous. <a href="fonctions.html#modules">Voir comment le logiciel évolue avec vous</a></p>
   </div>
 </section>
 
@@ -227,7 +214,6 @@
   </div>
 </footer>
 
-<script src="ticket.js"></script>
 <script src="demos.js"></script>
 <script src="config.js"></script>
 <script src="aventure.js"></script>

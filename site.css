@@ -106,6 +106,14 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:15px;padding:
 footer .in{display:flex;gap:12px 28px;flex-wrap:wrap;align-items:center}
 footer .wm{font-size:17px;color:var(--ink)}
 
+/* La bande « chez moi, je publie, chez tous » (Le logiciel, section modules) */
+.evo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin-top:26px}
+.evo>div{border-radius:16px;padding:18px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.evo>div p{color:var(--mut);font-size:15px;margin-top:4px}
+.evo>span{font-size:26px;font-weight:800;color:var(--org)}
+@media(max-width:760px){.evo{grid-template-columns:minmax(0,1fr)}.evo>span{transform:rotate(90deg);justify-self:center}}
+.evo+.sous{margin-top:40px}
+
 /* La rangée de partage du haut de page */
 .partage{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:22px}
 .partage>span:first-child{font-size:14px;font-weight:700;margin-right:4px}
