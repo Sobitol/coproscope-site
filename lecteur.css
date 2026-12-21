@@ -21,7 +21,6 @@
 .lec-ou{font-size:12px;font-weight:700;text-decoration:none;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .lec-ou::after{content:' ›'}
 .lec-ou.comptes{background:#eaf1ff;color:var(--pb)}
-.lec-ou.gouvernance{background:#e6f2ef;color:var(--pa)}
 .lec-ong{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px 0;border-bottom:1px solid var(--pl)}
 .lec-o{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:1px solid var(--pl);border-bottom:0;border-radius:8px 8px 0 0;background:var(--pf);font:inherit;font-size:13px;color:var(--pm);cursor:pointer}
 .lec-o[aria-selected=true]{background:#fff;color:var(--pt);font-weight:700;margin-bottom:-1px;padding-bottom:1px}
@@ -73,10 +72,7 @@
 .lec-garder{background:var(--pa);color:#fff;border:1px solid var(--pa)}
 .lec-garder:disabled{opacity:.45;cursor:not-allowed}
 .lec-annuler{background:#fff;color:var(--pt);border:1px solid var(--pl);margin-left:auto}
-/* Les gestes qui ouvrent le lecteur, dans Décisions et Comptes */
-.lec-voir{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font:700 12px/1 "Segoe UI",system-ui,sans-serif;color:var(--pa);background:#e6f2ef;border:0;border-radius:999px;padding:5px 10px;cursor:pointer;min-height:26px}
-.lec-voir::before{content:'▤'}
-.lec-voir:hover{background:#d3ebe5}
+/* Les gestes qui ouvrent le lecteur, dans Contrôle : la décision et la pièce de chaque dépense */
 .lec-piece{display:inline-block;margin-left:6px;font:700 12px/1 "Segoe UI",system-ui,sans-serif;border-radius:999px;padding:5px 9px;cursor:pointer;border:1px solid var(--pa);background:#e6f2ef;color:var(--pa);min-height:26px}
 .lec-piece.a-pointer{border-color:#b77a00;background:#fff6dc;color:#7a5200}
 .lec-piece.pointe{border-color:var(--pa);background:var(--pa);color:#fff}

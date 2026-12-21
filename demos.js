@@ -106,46 +106,105 @@ if (pal) {
   montrer();
 }
 
-// ---------- 3. La chaîne de décision ----------
-const chaine = $('#chaine-l');
-if (chaine) {
-  $$('.node button', chaine).forEach(b => b.addEventListener('click', () => {
-    const n = b.closest('.node');
-    if (n.classList.contains('miss')) { $('#chaine-ask').hidden = false; b.textContent = 'Demande préparée'; b.disabled = true; return; }
-    const ok = n.classList.toggle('ok');
-    b.textContent = ok ? 'Validé par vous' : 'Je valide';
-    n.nextElementSibling?.classList.toggle('ok', ok);
-  }));
-}
-
-// ---------- 4. Les comptes contrôlés à plusieurs ----------
+// ---------- 3. Le contrôle : chaque dépense, sa décision, voté contre payé, sa pièce, l'avis de chacun ----------
+// D'après CTL-1 (validée le 18/12) : la marge des avis en tête de ligne, « ce qui l'autorise » cliquable vers sa pièce,
+// voté et payé côte à côte, le caddie en trait des pièces à demander au syndic. Nouveau (à valider) : un avis PAR
+// personne, en pastilles (initiale et symbole), et la bulle « pièces demandées ». Le lecteur s'ouvre par lecteur.js.
+// Tout est inventé : C, M et S sont trois membres fictifs du conseil syndical.
+const SVG = {
+  bulle: '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M4 5h16v10H9l-4 4v-4H4z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+  caddie: '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1 1 0 0 0 1 .8h8.4a1 1 0 0 0 1-.8L19.5 8H6.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.6" fill="currentColor"/><circle cx="17" cy="19.5" r="1.6" fill="currentColor"/></svg>'
+};
+const AVIS = {
+  ok: { mot: 'acceptée', signe: '✓' },
+  ko: { mot: 'refusée', signe: '✗' },
+  bulle: { mot: 'pièces demandées', signe: SVG.bulle },
+  caddie: { mot: 'ajouté à la demande au syndic', signe: SVG.caddie }
+};
 const LIGNES = [
-  ['Entretien des ascenseurs, 1er trimestre', '1 842,00 €', 'Facture', ['C', 'M'], ''],
-  ['Ravalement de la façade sur rue', '48 200,00 €', 'Facture', ['S'], 'Sophie : 1 300 € de plus que le devis ?'],
-  ["Assurance de l'immeuble", '6 310,40 €', 'Avenant', ['C', 'M', 'S'], ''],
-  ['Élagage des arbres', '2 150,00 €', '', [], ''],
-  ['Honoraires du syndic sur travaux', '1 446,00 €', 'Contrat', ['M'], '']
+  { cle: 'ascenseurs', d: 'Entretien des ascenseurs, 1er trimestre', dec: ['AG', 'Budget 2025 · AG du 11/06/2024', 'b-asc'], vote: '7 400,00 €', voteSous: 'pour l’année', paye: '1 842,00 €',
+    avis: [['C', 'ok'], ['M', 'ok']] },
+  { cle: 'ravalement', d: 'Ravalement de la façade sur rue', dec: ['AG', 'Résolution n° 12 · AG du 12/06/2025', 'd12'], vote: '46 900,00 €', paye: '48 200,00 €', ecart: '+1 300 €',
+    avis: [['S', 'ko', '1 300 € facturés en plus, sans décision'], ['M', 'bulle', 'procès-verbal de réception demandé'], ['C', 'caddie', 'procès-verbal de réception']] },
+  { cle: 'fuite', d: 'Fuite sur la colonne d’eau, bâtiment B', dec: ['!', 'Travaux urgents · 09/09/2025', 'urgence'], decSous: 'à ratifier à la prochaine AG', vote: '—', voteSous: 'pas encore voté', paye: '3 480,00 €',
+    avis: [['M', 'ok'], ['C', 'caddie', 'devis de la plomberie']] },
+  { cle: 'indemnite', d: 'Indemnité au lot 7, dégât des eaux', dec: ['⚖', 'Jugement du 14/03/2025', 'jugement'], vote: '2 600,00 €', voteSous: 'fixé par le jugement', paye: '2 600,00 €',
+    avis: [['M', 'ok'], ['S', 'ok'], ['C', 'ok']] },
+  { cle: 'assurance', d: 'Assurance de l’immeuble', dec: ['AG', 'Budget 2025 · AG du 11/06/2024', 'b-assu'], vote: '6 300,00 €', voteSous: 'pour l’année', paye: '6 310,40 €', ecart: '+10,40 €',
+    avis: [] },
+  { cle: 'honoraires', d: 'Honoraires du syndic sur travaux', dec: ['AG', 'Résolution n° 12 · AG du 12/06/2025', 'd12h'], vote: '1 446,00 €', paye: '1 446,00 €',
+    avis: [['M', 'bulle', 'détail du calcul demandé']] }
 ];
 const tb = $('#comptes-t tbody');
 if (tb) {
-  const moi = LIGNES.map(() => false);
+  const moi = LIGNES.map(() => null);
+  let menuDe = -1;
+  const pastille = (qui, sorte, pourquoi, vous) => {
+    const a = AVIS[sorte], p = el(vous ? 'button' : 'span', 'av av-' + sorte + (vous ? ' av-moi' : ''));
+    const phrase = `${vous ? 'Vous' : qui + ' (membre fictif)'} : ${a.mot}${pourquoi ? ' — ' + pourquoi : ''}`;
+    p.title = phrase; p.setAttribute('aria-label', phrase);
+    if (vous) { p.type = 'button'; p.dataset.menu = '1'; }
+    const i = el('i'); i.innerHTML = a.signe;
+    p.append(el('b', '', vous ? 'Vous' : qui), i);
+    return p;
+  };
+  const menu = i => {
+    const m = el('div', 'av-menu'); m.setAttribute('role', 'menu');
+    [['ok', 'J’accepte'], ['ko', 'Je refuse'], ['bulle', 'Demander des pièces'], ['caddie', 'Ajouter à la demande au syndic']].forEach(([k, t]) => {
+      const b = el('button', 'av-choix av-' + k); b.type = 'button'; b.setAttribute('role', 'menuitem');
+      const s = el('i'); s.innerHTML = AVIS[k].signe; b.append(s, t);
+      b.addEventListener('click', () => { moi[i] = k; menuDe = -1; dessiner(); });
+      m.append(b);
+    });
+    if (moi[i]) { const r = el('button', 'av-choix av-retirer', 'Retirer mon avis'); r.type = 'button'; r.addEventListener('click', () => { moi[i] = null; menuDe = -1; dessiner(); }); m.append(r); }
+    return m;
+  };
+  // Le menu des avis se place sous son bouton, en position fixe (le tableau défile de gauche à droite et ne doit pas le
+  // couper) ; il suit le bouton quand la page défile.
+  const placer = () => {
+    const m = $('.av-menu', tb), bm = m && tb.children[menuDe]?.querySelector('[data-menu]');
+    if (!m || !bm) return;
+    const r = bm.getBoundingClientRect(), h = m.offsetHeight, w = m.offsetWidth;
+    m.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+    m.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - 6 - h) : r.bottom + 6) + 'px';
+  };
   const dessiner = () => {
     tb.textContent = '';
-    LIGNES.forEach(([d, m, p, v, c], i) => {
-      const tr = el('tr'), td1 = el('td', '', d);
-      if (c) td1.append(el('span', 'cmt', c));
-      const who = el('div', 'who'); v.forEach(x => who.append(el('span', 'avt', x)));
-      if (moi[i]) who.append(el('span', 'avt me', 'Vous'));
-      const b = el('button', '', moi[i] ? 'Vérifié' : 'Je vérifie'); b.type = 'button'; b.setAttribute('aria-pressed', moi[i]);
-      b.addEventListener('click', () => { moi[i] = !moi[i]; dessiner(); });
-      const tdp = el('td'); tdp.append(el('span', p ? 'pill' : 'pill w', p || 'Aucune pièce'));
-      const tdv = el('td'); tdv.append(who); const tdb = el('td'); tdb.append(b);
-      tr.append(td1, el('td', 'n', m), tdp, tdv, tdb); tb.append(tr);
+    LIGNES.forEach((l, i) => {
+      const tr = el('tr'); tr.dataset.cle = l.cle;
+      // La marge des avis, en tête de ligne (comme « Ma conclusion » de CTL-1)
+      const tdv = el('td', 'c-avis'), who = el('div', 'who');
+      l.avis.forEach(([q, s, p]) => who.append(pastille(q, s, p)));
+      if (moi[i]) who.append(pastille('', moi[i], '', true));
+      else { const plus = el('button', 'av-plus', '+'); plus.type = 'button'; plus.dataset.menu = '1'; plus.title = 'Donner votre avis'; plus.setAttribute('aria-label', 'Donner votre avis sur : ' + l.d); who.append(plus); }
+      tdv.append(who); if (menuDe === i) tdv.append(menu(i));
+      // Ce qui l'autorise : un lien vers la pièce de la décision (le lecteur l'ouvre au bon endroit)
+      const tdd = el('td', 'c-dec'), b = el('button', 'lec-dec'); b.type = 'button'; b.dataset.src = l.dec[2];
+      b.title = 'Ouvrir la pièce de la décision'; b.append(el('i', l.dec[0] === '!' ? 'k-urg' : l.dec[0] === '⚖' ? 'k-jus' : 'k-ag', l.dec[0]), l.dec[1]);
+      tdd.append(b); if (l.decSous) tdd.append(el('small', 'a-faire', l.decSous));
+      const tdvo = el('td', 'n', l.vote); if (l.voteSous) tdvo.append(el('small', '', l.voteSous));
+      const tdp = el('td', 'n', l.paye); if (l.ecart) { const e = el('small', 'ecart-n', l.ecart); e.title = 'Payé au-delà du montant voté'; tdp.append(e); }
+      tr.append(tdv, el('td', 'c-dep', l.d), tdd, tdvo, tdp, el('td', 'c-piece'));
+      tb.append(tr);
     });
-    const faits = LIGNES.filter((l, i) => l[3].length + (moi[i] ? 1 : 0) >= 2).length;
-    $('#comptes-n').textContent = `${faits} dépenses sur ${LIGNES.length} vérifiées par au moins deux membres`;
+    const tous = LIGNES.map((l, i) => l.avis.map(a => a[1]).concat(moi[i] ? [moi[i]] : []));
+    const faits = tous.filter(s => s.filter(x => x === 'ok').length >= 2 && !s.includes('ko')).length;
+    $('#comptes-n').textContent = `${faits} dépenses sur ${LIGNES.length} acceptées par au moins deux membres`;
     $('#comptes-bar').style.width = (faits / LIGNES.length * 100) + '%';
+    const panier = LIGNES.map((l, i) => [...l.avis.filter(a => a[1] === 'caddie').map(a => a[2]), ...(moi[i] === 'caddie' ? ['pièce de « ' + l.d + ' »'] : [])]).flat();
+    placer();
+    const cad = $('#comptes-cad');
+    if (cad) { cad.innerHTML = SVG.caddie.replace(/width="11" height="11"/, 'width="16" height="16"'); cad.append(el('b', '', String(panier.length))); cad.title = 'À demander au syndic : ' + panier.join(' · '); cad.setAttribute('aria-label', panier.length + ' pièces à demander au syndic'); }
   };
+  tb.addEventListener('click', e => {
+    const b = e.target.closest('[data-menu]'); if (!b) return;
+    const i = [...tb.children].indexOf(b.closest('tr')); menuDe = menuDe === i ? -1 : i; dessiner();
+    tb.children[i]?.querySelector('.av-choix')?.focus({ preventScroll: true });
+  });
+  document.addEventListener('pointerdown', e => { if (menuDe >= 0 && !e.target.closest('.av-menu, [data-menu]')) { menuDe = -1; dessiner(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuDe >= 0) { menuDe = -1; dessiner(); } });
+  document.addEventListener('scroll', placer, { capture: true, passive: true });
+  addEventListener('resize', placer);
   dessiner();
 }
 

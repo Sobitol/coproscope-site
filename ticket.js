@@ -1,6 +1,7 @@
 // Le nouveau ticket, comme dans le produit : on tape, un signe ouvre ses suggestions, la marge du ticket se remplit en direct.
 // La démonstration se tape toute seule, puis « Terminé » envoie les mails, montre la page du ticket (les pièces à déposer
-// plus tard) et la ligne créée dans le contrôle des comptes ; puis elle recommence. Un clic dans le cadre : la main est à vous.
+// plus tard) et la ligne créée dans le contrôle des comptes ; puis elle recommence. Elle se joue seule : le visiteur
+// n'écrit pas (demande du 21/12) ; la barre, les tuiles et le bouton ne réagissent pas aux clics.
 // Charger AVANT demos.js (qui remplit le menu de gauche). Copropriété inventée, rien n'est envoyé.
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -23,17 +24,17 @@ const sousSuite = (q, t) => { let i = 0; for (const c of plat(t)) if (c === q[i]
 
 function monter(hote) {
   hote.innerHTML = `<div class="app tc"><aside class="app-side" data-on="Tickets"></aside><div class="app-main">
-    <div class="app-top"><b class="tc-fil">Tickets › Nouveau ticket</b><span class="tc-etat"></span><button type="button" class="tc-rel" hidden>Relancer la démonstration</button></div>
-    <div class="app-body tc-b"><div class="tc-main">
-      <div class="tc-bar"><span class="pr">$</span><span class="tc-toks"></span><input class="tc-in" type="text" autocomplete="off" spellcheck="false" aria-label="Décrire le problème ; tapez / € + ! @ pour les suggestions"></div>
+    <div class="app-top"><b class="tc-fil">Tickets › Nouveau ticket</b><span class="tc-etat"></span></div>
+    <div class="app-body tc-b" inert><div class="tc-main">
+      <div class="tc-bar"><span class="pr">$</span><span class="tc-toks"></span><input class="tc-in" type="text" readonly tabindex="-1" autocomplete="off" spellcheck="false" aria-hidden="true"></div>
       <div class="tc-tuiles">${TUILES.map(([s, t]) => `<button type="button" class="tuile" data-s="${s}"><b>${s}</b><span>${t}</span></button>`).join('')}</div>
       <div class="tc-pan"><div class="tc-ph"><b></b><span></span><em></em></div><ul></ul></div>
       <div class="tc-fin"><button type="button" class="tc-ok" disabled>Terminé</button><span class="tc-envoi" role="status"></span></div>
     </div><div class="tc-side"><div class="tc-titre">Le ticket</div><div class="tc-items"></div></div></div>
     <div class="app-body tc-scene" hidden></div></div></div>`;
-  const inp = $('.tc-in', hote), toks = $('.tc-toks', hote), pan = $('.tc-pan', hote), ul = $('ul', pan), items = $('.tc-items', hote), etat = $('.tc-etat', hote), rel = $('.tc-rel', hote);
+  const inp = $('.tc-in', hote), toks = $('.tc-toks', hote), pan = $('.tc-pan', hote), ul = $('ul', pan), items = $('.tc-items', hote), etat = $('.tc-etat', hote);
   const corps = $('.tc-b', hote), scene = $('.tc-scene', hote), fil = $('.tc-fil', hote), ok = $('.tc-ok', hote), envoi = $('.tc-envoi', hote);
-  let jetons = [], choix = [], on = 0, signe = null, vus = new Set(), demo = true, jeton = 0, envoye = false;
+  let jetons = [], choix = [], on = 0, vus = new Set(), envoye = false;
 
   const mention = () => { const m = inp.value.match(/(^|\s)([\/€+!@])([^\s\/€+!@]*)$/); return m ? { s: m[2], q: m[3], avant: inp.value.slice(0, m.index + m[1].length) } : null; };
   const a = (s, v) => jetons.some(j => j.k === 'chip' && j.s === s && (!v || v.test(j.v)));
@@ -45,11 +46,10 @@ function monter(hote) {
   const dessinerLigne = () => {
     toks.textContent = '';
     jetons.forEach(j => { if (j.k === 'txt') toks.append(el('span', 'tc-txt', j.v + ' ')); else { const p = el('span', 'tc-chip'); p.append(el('i', '', j.s), j.v); toks.append(p, ' '); } });
-    inp.placeholder = jetons.length ? '' : 'Décrivez le problème… tapez / pour les commandes';
     ok.disabled = !jetons.length;
   };
   const proposer = () => {
-    const m = mention(); signe = m?.s || null; ul.textContent = ''; choix = [];
+    const m = mention(), signe = m?.s || null; ul.textContent = ''; choix = [];
     $$('.tuile', hote).forEach(b => b.classList.toggle('on', b.dataset.s === signe));
     if (!m) { pan.classList.add('off'); return; }
     pan.classList.remove('off');
@@ -57,7 +57,7 @@ function monter(hote) {
     $('.tc-ph b', pan).textContent = m.s; $('.tc-ph span', pan).textContent = t; $('.tc-ph em', pan).textContent = m.q ? '« ' + m.q + ' »' : '';
     choix = liste.filter(x => !q || sousSuite(q, x)); on = Math.min(on, Math.max(choix.length - 1, 0));
     if (!choix.length) ul.append(el('li', 'vide', 'Rien de proche.'));
-    choix.forEach((x, i) => { const li = el('li', i === on ? 'on' : '', x); li.addEventListener('mousedown', e => { e.preventDefault(); prendre(x); }); ul.append(li); });
+    choix.forEach((x, i) => ul.append(el('li', i === on ? 'on' : '', x)));
   };
   const prendre = x => {
     const m = mention(); if (!m) return;
@@ -90,7 +90,7 @@ function monter(hote) {
     if (!jetons.length) return;
     envoye = true; ok.classList.add('fait'); ok.textContent = '✓ Terminé';
     const dest = [a('/', /demander au syndic/i) && 'le syndic', entreprise() && entreprise().replace(/^Entreprise /, 'l’entreprise '), a('/', /^prévenir$/i) && val('+') && val('+').replace(/^./, c => c.toLowerCase())].filter(Boolean);
-    envoi.textContent = dest.length ? `✓ ${dest.length} mail${dest.length > 1 ? 's' : ''} envoyé${dest.length > 1 ? 's' : ''} : ${dest.join(', ')}` + (demo ? '' : ' (maquette : rien n’est parti)') : '✓ Ticket enregistré';
+    envoi.textContent = dest.length ? `✓ ${dest.length} mail${dest.length > 1 ? 's' : ''} envoyé${dest.length > 1 ? 's' : ''} : ${dest.join(', ')}`  : '✓ Ticket enregistré';
     marge();
   };
 
@@ -119,45 +119,25 @@ function monter(hote) {
     }
   };
 
-  // La démonstration : elle tape avec les mêmes gestes qu'une personne
-  const att = (ms, mon) => new Promise(r => setTimeout(() => r(mon === jeton), ms));
+  // La démonstration : elle tape avec les mêmes gestes qu'une personne, et recommence sans fin
+  const att = ms => new Promise(r => setTimeout(r, ms));
   const vider = () => { jetons = []; inp.value = ''; vus = new Set(); envoye = false; ok.classList.remove('fait'); ok.textContent = 'Terminé'; envoi.textContent = ''; montrer(null); dessinerLigne(); proposer(); marge(); };
   async function jouer() {
-    const mon = ++jeton; demo = true; rel.hidden = true; hote.classList.add('demo');
-    while (mon === jeton) {
-      vider(); etat.textContent = 'Démonstration · cliquez dans la barre pour essayer vous-même';
-      if (!await att(600, mon)) return;
+    hote.classList.add('demo');
+    for (;;) {
+      vider(); etat.textContent = 'Démonstration';
+      await att(600);
       for (const [quoi, x] of DEMO) {
-        if (quoi === 'tape') for (const ch of x) { inp.value += ch; proposer(); marge(); if (!await att(ch === ' ' ? 65 : 48, mon)) return; }
-        if (quoi === 'parcourt') for (let k = 1; k <= x; k++) { if (!await att(450, mon)) return; on = k; proposer(); }
-        if (quoi === 'prend') { if (!await att(450, mon)) return; prendre(x); if (!await att(280, mon)) return; }
-        if (quoi === 'termine') { ok.classList.add('appui'); if (!await att(500, mon)) return; ok.classList.remove('appui'); terminer(); etat.textContent = 'Terminé : les mails partent'; }
+        if (quoi === 'tape') for (const ch of x) { inp.value += ch; proposer(); marge(); await att(ch === ' ' ? 65 : 48); }
+        if (quoi === 'parcourt') for (let k = 1; k <= x; k++) { await att(450); on = k; proposer(); }
+        if (quoi === 'prend') { await att(450); prendre(x); await att(280); }
+        if (quoi === 'termine') { ok.classList.add('appui'); await att(500); ok.classList.remove('appui'); terminer(); etat.textContent = 'Terminé : les mails partent'; }
         if (quoi === 'scene') montrer(x);
-        if (quoi === 'pause') if (!await att(x, mon)) return;
-        if (quoi === 'fin') { etat.textContent = 'Fin de la démonstration · elle recommence dans quelques secondes'; if (!await att(x, mon)) return; }
+        if (quoi === 'pause') await att(x);
+        if (quoi === 'fin') { etat.textContent = 'Fin de la démonstration · elle recommence dans quelques secondes'; await att(x); }
       }
     }
   }
-  const prendreLaMain = () => {
-    if (!demo) return; demo = false; jeton++; hote.classList.remove('demo');
-    vider(); etat.textContent = 'À vous : écrivez, et tapez / € + ! @ pour les suggestions'; rel.hidden = false;
-  };
-
-  hote.addEventListener('pointerdown', e => { if (e.isTrusted && !e.target.closest('.tc-rel')) prendreLaMain(); });
-  inp.addEventListener('keydown', e => { if (e.isTrusted) prendreLaMain(); }, true);
-  inp.addEventListener('input', () => { on = 0; proposer(); marge(); });
-  inp.addEventListener('keydown', e => {
-    if (demo) return;
-    if (e.key === 'ArrowDown' && choix.length) { on = (on + 1) % choix.length; proposer(); e.preventDefault(); }
-    else if (e.key === 'ArrowUp' && choix.length) { on = (on - 1 + choix.length) % choix.length; proposer(); e.preventDefault(); }
-    else if ((e.key === 'Enter' || e.key === 'Tab') && signe && choix[on]) { e.preventDefault(); prendre(choix[on]); }
-    else if (e.key === 'Enter' && inp.value.trim()) { e.preventDefault(); jetons.push({ k: 'txt', v: inp.value.trim() }); inp.value = ''; dessinerLigne(); marge(); }
-    else if (e.key === 'Backspace' && !inp.value && jetons.length) { e.preventDefault(); jetons.pop(); dessinerLigne(); marge(); }
-  });
-  $$('.tuile', hote).forEach(b => b.addEventListener('click', () => { inp.value += (inp.value && !/\s$/.test(inp.value) ? ' ' : '') + b.dataset.s; inp.focus(); proposer(); }));
-  ok.addEventListener('click', () => { if (inp.value.trim()) { jetons.push({ k: 'txt', v: inp.value.trim() }); inp.value = ''; dessinerLigne(); } terminer(); });
-  $('.tc-bar', hote).addEventListener('click', () => inp.focus());
-  rel.addEventListener('click', jouer);
   vider();
   const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); jouer(); } }, { threshold: .12 }); o.observe(hote);
 }

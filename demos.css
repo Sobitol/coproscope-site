@@ -93,24 +93,6 @@
 kbd{font:600 11px Consolas,ui-monospace,monospace;border:1px solid #c9d3da;border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:#fff;color:var(--pt);margin-right:3px}
 @media(max-width:700px){.pal-b{grid-template-columns:minmax(0,1fr)}.pal-p{display:none}.pal-res li{grid-template-columns:12px minmax(0,1fr) auto}.pal-res .t{display:none}}
 
-/* Chaîne de décision (Contrôle › Gouvernance) */
-.chain{display:grid;gap:0}
-.node{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--pl);border-radius:10px;background:#fff}
-.node .k{width:40px;height:40px;border-radius:9px;background:#eef3f8;color:var(--pt);display:grid;place-items:center}
-.node small{display:block;color:var(--pm);font-size:13px}
-.node.ok{border-color:#9fd0b4;background:#f0faf4}
-.node.ok .k{background:#2e7d4f;color:#fff}
-.node.miss{border:1.5px dashed #c98a3d;background:#fff8ec}
-.node.miss .k{background:transparent;color:#8a4b12}
-.node button{font:inherit;font-size:13px;font-weight:600;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #c9d3da;background:#fff;color:var(--pt);cursor:pointer;white-space:nowrap}
-.node.ok button{border-color:#2e7d4f;color:#2e7d4f}
-.node.miss button{background:var(--pa);border-color:var(--pa);color:#fff}
-.wire{height:16px;margin-left:31px;border-left:2px solid var(--pl)}
-.wire.ok{border-color:#2e7d4f}
-.ecart{color:#8a4b12 !important}
-.ask{margin-top:12px;padding:12px 14px;border-radius:10px;background:#fff;border:1px solid var(--pl);border-left:4px solid var(--pa)}
-.ask[hidden]{display:none}
-@media(max-width:520px){.node{grid-template-columns:36px minmax(0,1fr)}.node button{grid-column:2;justify-self:start}}
 
 /* Comptes à plusieurs (Contrôle › Comptes) */
 .acc{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--pl);border-radius:10px;overflow:hidden}
@@ -131,6 +113,43 @@ kbd{font:600 11px Consolas,ui-monospace,monospace;border:1px solid #c9d3da;borde
 .prog .bar{flex:1;min-width:120px;height:8px;border-radius:999px;background:#e7ecf0;overflow:hidden}
 .prog .bar i{display:block;height:100%;background:#2e7d4f;transition:width .4s}
 .scroll{overflow-x:auto}
+/* Contrôle : avis par personne (initiale et symbole), décision cliquable, voté contre payé, caddie (CTL-1 ; pastilles et bulle à valider) */
+#comptes-t{min-width:860px}
+#comptes-t td{vertical-align:top}
+#comptes-t .c-avis{width:150px;position:relative;border-right:1px solid var(--pl)}
+#comptes-t .c-dep{font-weight:600;color:var(--pt);min-width:150px}
+#comptes-t td.n small{display:block;font-size:11px;font-weight:400;color:var(--pm)}
+#comptes-t td.n small.ecart-n{color:#b42318;font-weight:700}
+#comptes-t .c-avis .who{gap:10px;flex-wrap:nowrap}
+#comptes-t .av{position:relative;display:inline-grid;place-items:center;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid #c9d3da;background:#fff;color:var(--pt);font:700 11px/1 "Segoe UI",system-ui,sans-serif;flex:none}
+#comptes-t .av b{font-weight:700}
+#comptes-t .av i{position:absolute;right:-8px;bottom:-6px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:900 11px/1 "Segoe UI",system-ui,sans-serif;font-style:normal;color:#fff;border:1.5px solid #fff}
+#comptes-t .av-ok{border-color:#2e7d4f;background:#e3f3ea}#comptes-t .av-ok i{background:#2e7d4f}
+#comptes-t .av-ko{border-color:#b42318;background:#fde7e5}#comptes-t .av-ko i{background:#b42318}
+#comptes-t .av-bulle{border-color:#b77a00;background:#fff1dc}#comptes-t .av-bulle i{background:#b77a00}
+#comptes-t .av-caddie{border-color:var(--pb);background:#e8f0fe}#comptes-t .av-caddie i{background:var(--pb)}
+#comptes-t .av-moi{width:auto;padding:0 9px;border-radius:13px;cursor:pointer;color:var(--pb)}
+#comptes-t .av-plus{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:1.5px dashed #9aa8b3;background:#fff;color:var(--pm);font-size:16px;line-height:1}
+#comptes-t .av-plus:hover{border-color:var(--pb);color:var(--pb)}
+#comptes-t .av-menu{position:fixed;left:0;top:0;z-index:60;display:grid;gap:2px;min-width:230px;padding:5px;background:#fff;border:1px solid var(--pl);border-radius:10px;box-shadow:0 10px 28px rgba(15,34,54,.18)}
+#comptes-t .av-choix{display:flex;align-items:center;gap:8px;min-height:32px;border:0;border-radius:7px;background:#fff;text-align:left;font-weight:600;color:var(--pt)}
+#comptes-t .av-choix:hover,#comptes-t .av-choix:focus-visible{background:#eef3f8}
+#comptes-t .av-choix i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 11px/1 "Segoe UI",system-ui,sans-serif;font-style:normal;flex:none}
+#comptes-t .av-choix.av-ok i{background:#2e7d4f}#comptes-t .av-choix.av-ko i{background:#b42318}#comptes-t .av-choix.av-bulle i{background:#b77a00}#comptes-t .av-choix.av-caddie i{background:var(--pb)}
+#comptes-t .av-retirer{color:var(--pm);font-weight:400;border-top:1px solid var(--pl);border-radius:0 0 7px 7px}
+#comptes-t .lec-dec{display:inline-flex;align-items:flex-start;gap:6px;min-height:0;padding:3px 0;border:0;background:none;color:var(--pb);text-align:left;white-space:normal;font-weight:600;line-height:1.3;text-decoration:underline dotted;text-underline-offset:3px}
+#comptes-t .lec-dec:hover{color:#103a86}
+#comptes-t .lec-dec i{flex:none;min-width:22px;height:18px;padding:0 4px;border-radius:5px;display:grid;place-items:center;font:800 10px/1 "Segoe UI",system-ui,sans-serif;font-style:normal;text-decoration:none;background:#e6f2ef;color:var(--pa)}
+#comptes-t .lec-dec i.k-urg{background:#fff1dc;color:#8a4b12}
+#comptes-t .lec-dec i.k-jus{background:#eef0f7;color:#3b4a6b}
+#comptes-t small.a-faire{display:block;margin:2px 0 0 28px;font-size:11.5px;color:#8a4b12}
+#comptes-t .c-piece .lec-piece{margin-left:0}
+.cad{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border:1px solid var(--pl);border-radius:999px;background:#fff;color:var(--pb);font-size:13px}
+.cad b{font-size:13px;color:var(--pb)}
+.av-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:12.5px;color:var(--pm)}
+.av-leg span{display:inline-flex;align-items:center;gap:5px}
+.av-leg i{width:15px;height:15px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 10px/1 "Segoe UI",system-ui,sans-serif;font-style:normal}
+.av-leg .l-ok{background:#2e7d4f}.av-leg .l-ko{background:#b42318}.av-leg .l-bulle{background:#b77a00}.av-leg .l-caddie{background:var(--pb)}
 
 /* ===== 3. L'IA ne voit pas les noms (manifeste et fonctions) ===== */
 .iaf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch;counter-reset:e}

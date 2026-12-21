@@ -1,8 +1,8 @@
 // Le lecteur de pièces, d'après la maquette validée GOU-2 (« je valide le lecteur pdf », 12/09/2026), repris par CTL-1.
 // Un tiroir par-dessus l'écran : le sommaire numéroté des passages, un onglet par pièce, la page avec ses ZONES ENCADRÉES
 // et leurs repères dans la marge ; et le pointage (« Pointer un passage » : on trace un cadre, « Garder le passage »).
-// Il sert trois démonstrations distinctes : Documents (l'explorateur), Décisions (chaque maillon s'ouvre au bon endroit
-// de sa pièce) et Comptes (chaque dépense s'ouvre sur sa pièce ; celles qui n'ont pas de passage se pointent).
+// Il sert deux démonstrations : Documents (l'explorateur) et Contrôle (la décision de chaque dépense s'ouvre au bon
+// endroit de sa pièce ; la pièce de la dépense aussi ; celles qui n'ont pas de passage se pointent).
 // Tout est inventé : la copropriété, les entreprises, les montants. Charger après demos.js.
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -19,6 +19,7 @@ const PIECES = {
     { t: 'p', v: 'L’assemblée générale, après avoir pris connaissance des devis joints à la convocation (annexe 3) et de l’avis du conseil syndical, décide de faire réaliser le ravalement de la façade sur rue.', z: 'pv-res' },
     { t: 'table', v: [['Entreprise', 'Délai', 'Montant TTC'], ['Exemple Façades', '7 semaines', '46 900,00 €'], ['Exemple Bâtiment', '9 semaines', '51 300,00 €'], ['Exemple Peinture', '8 semaines', '54 800,00 €']] },
     { t: 'p', v: 'Elle retient l’offre de l’entreprise Exemple Façades, pour un montant de 46 900,00 € TTC, financé par un appel de fonds en deux échéances.', z: 'pv-montant' },
+    { t: 'p', v: 'Elle vote les honoraires du syndic pour le suivi de ces travaux : 3 % HT du montant, soit 1 446,00 € TTC.', z: 'pv-hono' },
     { t: 'p', v: 'Votent pour : 6 120 tantièmes. Votent contre : 840 tantièmes. S’abstiennent : 310 tantièmes.' },
     { t: 'b', v: 'Cette résolution est adoptée.' },
     { t: 'h', v: 'Résolution n° 13 — Contrat d’entretien des ascenseurs' },
@@ -56,24 +57,59 @@ const PIECES = {
     { t: 'p', v: 'Pour les travaux votés par l’assemblée générale hors budget prévisionnel, le syndic perçoit des honoraires de suivi.' },
     { t: 'b', v: 'Taux : 3 % HT du montant des travaux, soit 1 446,00 € TTC pour le ravalement voté le 12 juin 2025.' },
     { t: 'p', v: 'Ces honoraires sont votés en même temps que les travaux.' }
+  ] },
+  budget: { onglet: 'PV de l’AG 2024', page: 3, pages: 11, blocs: [
+    { t: 'h', v: 'Résolution n° 5 — Budget prévisionnel de l’exercice 2025' },
+    { t: 'p', v: 'L’assemblée générale approuve le budget prévisionnel de l’exercice 2025, pour un montant total de 58 900,00 €, réparti comme suit :' },
+    { t: 'p', v: 'Entretien des ascenseurs : 7 400,00 €', z: 'bud-asc' },
+    { t: 'p', v: 'Assurance de l’immeuble : 6 300,00 €', z: 'bud-assu' },
+    { t: 'p', v: 'Eau, électricité des parties communes : 9 800,00 €' },
+    { t: 'p', v: 'Ménage et entretien courant : 21 400,00 €' },
+    { t: 'b', v: 'Cette résolution est adoptée.' }
+  ] },
+  urgence: { onglet: 'Lettre du syndic', page: 1, pages: 1, blocs: [
+    { t: 'h', v: 'Cabinet Exemple, syndic · Lettre aux copropriétaires · 9 septembre 2025' },
+    { t: 'p', v: 'Une fuite sur la colonne d’eau du bâtiment B a été constatée le 8 septembre 2025. Elle menaçait les logements des étages inférieurs.', z: 'urg-objet' },
+    { t: 'p', v: 'Nous avons fait intervenir l’entreprise Exemple Plomberie le jour même : recherche de fuite et remplacement de trois mètres de colonne.', z: 'urg-objet' },
+    { t: 'b', v: 'Ces travaux urgents seront soumis à la ratification de la prochaine assemblée générale.', z: 'urg-ratif' }
+  ] },
+  plomb: { onglet: 'Facture plomberie', page: 1, pages: 1, blocs: [
+    { t: 'h', v: 'Exemple Plomberie · Facture n° P-2025-044 · 12 septembre 2025' },
+    { t: 'table', v: [['Désignation', 'Montant TTC'], ['Recherche de fuite, bâtiment B', '640,00 €'], ['Remplacement de 3 m de colonne d’eau', '2 840,00 €']] },
+    { t: 'b', v: 'Total TTC : 3 480,00 €', z: 'plomb-total' }
+  ] },
+  jugement: { onglet: 'Jugement du 14/03/2025', page: 4, pages: 6, blocs: [
+    { t: 'h', v: 'Tribunal judiciaire (fictif) · Jugement du 14 mars 2025' },
+    { t: 'p', v: 'Le copropriétaire du lot 7 (fictif) demandait réparation d’un dégât des eaux venu d’une canalisation commune.' },
+    { t: 'b', v: 'Le tribunal condamne le syndicat des copropriétaires à lui payer 2 600,00 € en réparation de son préjudice.', z: 'jug-montant' },
+    { t: 'p', v: 'Le surplus des demandes est rejeté.' }
+  ] },
+  releve: { onglet: 'Relevé bancaire, avril 2025', page: 1, pages: 2, blocs: [
+    { t: 'h', v: 'Banque Exemple · Compte du syndicat des copropriétaires · avril 2025' },
+    { t: 'table', v: [['Date', 'Libellé', 'Débit'], ['03/04/2025', 'Virement, indemnité lot 7, jugement du 14/03/2025', '2 600,00 €']], z: 'rel-ind' },
+    { t: 'table', v: [['Date', 'Libellé', 'Débit'], ['10/04/2025', 'Prélèvement, électricité des parties communes', '412,30 €']] }
   ] }
 };
 
 // ---------- Les sources : ce qu'on ouvre, et les passages repérés (n → zone d'une pièce) ----------
-const D12 = { titre: 'Sources de la décision n° 12', sous: 'Ravalement de la façade sur rue · AG du 12/06/2025', passages: [
-  { quoi: 'Texte voté', zone: 'pv-res', ou: 'gouvernance', lien: 'Gouvernance · résolution n° 12', ancre: '#gouvernance' },
-  { quoi: 'Montant voté : 46 900 €', zone: 'pv-montant', ou: 'gouvernance', lien: 'Gouvernance · le vote', ancre: '#gouvernance' },
-  { quoi: 'Devis signé : 46 900 €', zone: 'devis-total', ou: 'gouvernance', lien: 'Gouvernance · le devis', ancre: '#gouvernance' },
-  { quoi: 'Montant facturé : 48 200 €', zone: 'fac-total', ou: 'comptes', lien: 'Comptes · la dépense', ancre: '#comptes' },
-  { quoi: 'Supplément : 1 300 €', zone: 'fac-sup', ou: 'comptes', lien: 'Comptes · 1 300 € de plus que le devis', ancre: '#comptes' }
-] };
 const SOURCES = {
-  d12: D12,
+  // Ce qui autorise chaque dépense (colonne « Décision » du contrôle)
+  d12: { titre: 'Résolution n° 12', sous: 'AG du 12/06/2025 · Ravalement de la façade sur rue', passages: [
+    { quoi: 'Texte voté', zone: 'pv-res' }, { quoi: 'Montant voté : 46 900 €', zone: 'pv-montant' }] },
+  d12h: { titre: 'Résolution n° 12', sous: 'AG du 12/06/2025 · Honoraires du syndic sur travaux', passages: [{ quoi: 'Honoraires votés : 1 446 €', zone: 'pv-hono' }] },
+  'b-asc': { titre: 'Budget 2025', sous: 'AG du 11/06/2024 · résolution n° 5', passages: [{ quoi: 'Prévu : 7 400 € pour l’année', zone: 'bud-asc' }] },
+  'b-assu': { titre: 'Budget 2025', sous: 'AG du 11/06/2024 · résolution n° 5', passages: [{ quoi: 'Prévu : 6 300 € pour l’année', zone: 'bud-assu' }] },
+  urgence: { titre: 'Travaux urgents', sous: 'Lettre du syndic du 09/09/2025 · à ratifier à la prochaine AG', passages: [
+    { quoi: 'Ce qui a été fait, et pourquoi', zone: 'urg-objet' }, { quoi: 'À ratifier par la prochaine AG', zone: 'urg-ratif' }] },
+  jugement: { titre: 'Jugement du 14/03/2025', sous: 'Tribunal judiciaire (fictif) · dégât des eaux du lot 7', passages: [{ quoi: 'Montant fixé : 2 600 €', zone: 'jug-montant' }] },
+  // Ce qui prouve chaque dépense (colonne « Pièce »)
   ravalement: { titre: 'Sources de la dépense', sous: 'Ravalement de la façade sur rue · 48 200,00 €', passages: [
     { quoi: 'Montant facturé : 48 200 €', zone: 'fac-total' }, { quoi: 'Supplément : 1 300 €', zone: 'fac-sup' },
-    { quoi: 'Devis signé : 46 900 €', zone: 'devis-total' }, { quoi: 'Montant voté : 46 900 €', zone: 'pv-montant', ou: 'gouvernance', lien: 'Gouvernance · résolution n° 12', ancre: '#gouvernance' }
+    { quoi: 'Devis signé : 46 900 €', zone: 'devis-total' }, { quoi: 'Montant voté : 46 900 €', zone: 'pv-montant' }
   ] },
   ascenseurs: { titre: 'Sources de la dépense', sous: 'Entretien des ascenseurs, 1er trimestre · 1 842,00 €', passages: [{ quoi: 'Montant facturé : 1 842 €', zone: 'asc-total' }] },
+  fuite: { titre: 'Sources de la dépense', sous: 'Fuite sur la colonne d’eau, bâtiment B · 3 480,00 €', passages: [{ quoi: 'Montant facturé : 3 480 €', zone: 'plomb-total' }] },
+  indemnite: { titre: 'Sources de la dépense', sous: 'Indemnité au lot 7, dégât des eaux · 2 600,00 €', passages: [{ quoi: 'Virement : 2 600 €', zone: 'rel-ind' }] },
   assurance: { titre: 'Sources de la dépense', sous: 'Assurance de l’immeuble · 6 310,40 €', piece: 'assu', passages: [] },
   honoraires: { titre: 'Sources de la dépense', sous: 'Honoraires du syndic sur travaux · 1 446,00 €', piece: 'contrat', passages: [] }
 };
@@ -223,11 +259,11 @@ function creer(main) {
   // Un clic ailleurs ferme le lecteur (demande du 21/12). Seul compte l'endroit où le geste COMMENCE : un tracé, un appui
   // long ou un glissé commencé dans le lecteur ne le ferme jamais, même s'il finit dehors. Un pointage en cours n'est pas
   // perdu sans signe : ce premier clic ailleurs l'annule (comme « Annuler (Échap) ») et le lecteur reste ouvert.
-  // Un clic sur ce qui ouvre un lecteur (une pièce « Lire », « Voir dans la pièce », « À pointer ») le laisse faire.
+  // Un clic sur ce qui ouvre un lecteur (une pièce « Lire », une décision, « À pointer ») le laisse faire.
   document.addEventListener('pointerdown', e => {
     if (tiroir.hidden || tiroir.contains(e.target)) return;
     if (pointage) { $('.lec-annuler', pt).click(); return; }
-    if (e.target.closest('tr.lisible, .lec-voir, .lec-piece')) return;
+    if (e.target.closest('tr.lisible, .lec-dec, .lec-piece')) return;
     fermer();
   }, true);
   return { ouvrir, fermer, pointes: () => src?.passages.length };
@@ -260,23 +296,13 @@ if (ex && mainDocs) {
   vue.observe(mainDocs);
 }
 
-// ---------- 2. Décisions : chaque maillon s'ouvre au bon endroit de sa pièce ----------
-const chaine = $('#chaine-l'), mainGouv = chaine?.closest('.app-main');
-if (chaine && mainGouv) {
-  const L = creer(mainGouv);
-  [1, 3, 4].forEach((n, i) => {
-    const noeud = $$('.node', chaine)[i]; if (!noeud) return;
-    const b = el('button', 'lec-voir', 'Voir dans la pièce'); b.type = 'button';
-    b.addEventListener('click', () => L.ouvrir('d12', { n }));
-    noeud.querySelector('div:nth-child(2)')?.append(b);
-  });
-}
-
-// ---------- 3. Comptes : chaque dépense s'ouvre sur sa pièce ; celles sans passage se pointent ----------
-const PAR_DEPENSE = { 'Entretien des ascenseurs, 1er trimestre': 'ascenseurs', 'Ravalement de la façade sur rue': 'ravalement', 'Assurance de l\u2019immeuble': 'assurance', "Assurance de l'immeuble": 'assurance', 'Honoraires du syndic sur travaux': 'honoraires' };
+// ---------- 2. Contrôle : la décision et la pièce de chaque dépense s'ouvrent au bon endroit ; sans passage, on pointe ----------
+// demos.js dessine le tableau : chaque ligne porte data-cle (la dépense), la cellule .c-piece reçoit le bouton de la pièce,
+// et le bouton .lec-dec de la décision porte data-src.
 const tbC = $('#comptes-t tbody'), mainC = tbC?.closest('.app-main');
 if (tbC && mainC) {
   const L = creer(mainC);
+  tbC.addEventListener('click', e => { const d = e.target.closest('.lec-dec'); if (d && SOURCES[d.dataset.src]) L.ouvrir(d.dataset.src, { n: 1 }); });
   // Le bouton de chaque dépense se déduit toujours des passages gardés : il survit au redessin du tableau
   const pointes = new Set();
   const etiqueter = b => {
@@ -286,8 +312,8 @@ if (tbC && mainC) {
     b.title = n ? 'Ouvrir la pièce au bon endroit' : 'Ouvrir la pièce et pointer le passage qui prouve la dépense';
   };
   const marquer = () => $$('tr', tbC).forEach(tr => {
-    const cle = PAR_DEPENSE[tr.firstElementChild?.firstChild?.textContent?.trim()]; const td = tr.children[2];
-    if (!cle || !td || td.querySelector('.lec-piece')) return;
+    const cle = tr.dataset.cle, td = tr.querySelector('.c-piece');
+    if (!SOURCES[cle] || !td || td.querySelector('.lec-piece')) return;
     const b = el('button'); b.type = 'button'; b.dataset.cle = cle; etiqueter(b);
     b.addEventListener('click', () => L.ouvrir(cle, SOURCES[cle].passages.length ? { n: 1 } : { pointer: true, quand: () => { pointes.add(cle); $$('.lec-piece', tbC).forEach(etiqueter); } }));
     td.append(b);

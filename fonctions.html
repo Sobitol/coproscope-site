@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le logiciel CoproScope</title>
-<meta name="claude:search" content="Page du logiciel CoproScope, à essayer sur une copropriété inventée, dans des cadres qui imitent l'application : recherche approximative, suivi des tickets et ticket écrit en une phrase, explorateur des documents, annuaire des copropriétaires, comptes contrôlés à plusieurs, chaîne de décision. Charte bleu pétrole, écrans au menu bleu nuit.">
+<meta name="claude:search" content="Page du logiciel CoproScope, à essayer sur une copropriété inventée, dans des cadres qui imitent l'application : recherche approximative, suivi des tickets et ticket écrit en une phrase, explorateur des documents, annuaire des copropriétaires, contrôle des comptes : chaque dépense avec sa décision, voté contre payé, sa pièce et l’avis de chaque membre du conseil syndical. Charte bleu pétrole, écrans au menu bleu nuit.">
 <meta name="description" content="Essayez CoproScope sur une copropriété inventée : recherche, tickets, documents, copropriétaires, comptes.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CoproScope">
@@ -61,7 +61,7 @@
     <h1>Essayez-le, <span class="sel">ici</span><span class="cur bl" aria-hidden="true"></span></h1>
     <p class="lead" style="margin-top:22px">Les écrans de CoproScope, tels qu'ils sont aujourd'hui, à manipuler tout de suite. Rien à installer, tout est inventé : la copropriété, les pièces, les montants, les personnes.</p>
     <div class="jump">
-      <a href="#recherche">La recherche</a><a href="#tickets">Les tickets</a><a href="#documents">Les documents</a><a href="#coproprietaires">Les copropriétaires</a><a href="#comptes">Les comptes</a><a href="#gouvernance">Les décisions</a>
+      <a href="#recherche">La recherche</a><a href="#tickets">Les tickets</a><a href="#documents">Les documents</a><a href="#coproprietaires">Les copropriétaires</a><a href="#comptes">Le contrôle</a>
     </div>
   </div>
 </header>
@@ -102,7 +102,7 @@
     </div>
     <h3 class="sous">Et pour en ouvrir un : quelques secondes, au clavier</h3>
     <div data-ticket></div>
-    <p class="note">Exemple inventé, le scénario de la vidéo de présentation. Cliquez dans la barre pour essayer.</p>
+    <p class="note">Exemple inventé, le scénario de la vidéo de présentation. La démonstration se joue toute seule, en boucle.</p>
   </div>
 </section>
 
@@ -142,47 +142,22 @@
   </div>
 </section>
 
-<section class="band f" id="comptes" data-rail="Les comptes">
+<section class="band f" id="comptes" data-rail="Le contrôle">
   <div class="in">
-    <h2>Les comptes, contrôlés <span class="hl">à plusieurs</span></h2>
-    <p class="lead intro">Chaque membre du conseil syndical vérifie quand il veut. Chacun voit ce que les autres ont déjà regardé et les questions posées. Personne ne porte seul le contrôle.</p>
+    <h2>Le contrôle : chaque dépense, <span class="hl">sa décision, sa pièce</span></h2>
+    <p class="lead intro">Voté contre payé, à côté de ce qui autorise la dépense : une résolution, un jugement, des travaux urgents à ratifier. Un clic ouvre la pièce au bon endroit. Chaque membre du conseil syndical donne son avis, et voit celui des autres.</p>
     <div class="app">
       <aside class="app-side" data-on="Contrôle"></aside>
       <div class="app-main">
-        <div class="app-top"><b>Contrôle › Comptes</b>Exercice 2025 · vérifiez à votre tour</div>
+        <div class="app-top"><b>Contrôle › Comptes</b>Exercice 2025<span class="cad" id="comptes-cad"></span></div>
         <div class="app-body">
-          <div class="scroll"><table class="acc" id="comptes-t" style="min-width:640px"><thead><tr><th>Dépense</th><th style="text-align:right">Montant</th><th>Pièce</th><th>Vérifié par</th><th class="nf"></th></tr></thead><tbody></tbody></table></div>
+          <div class="scroll"><table class="acc" id="comptes-t"><thead><tr><th>Vérifié par</th><th>Dépense</th><th>Décision</th><th style="text-align:right">Montant voté</th><th style="text-align:right">Montant payé</th><th class="nf">Pièce</th></tr></thead><tbody></tbody></table></div>
+          <p class="av-leg"><span><i class="l-ok">✓</i>acceptée</span><span><i class="l-ko">✗</i>refusée</span><span><i class="l-bulle"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><path d="M4 5h16v10H9l-4 4v-4H4z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg></i>pièces demandées</span><span><i class="l-caddie"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1 1 0 0 0 1 .8h8.4a1 1 0 0 0 1-.8L19.5 8H6.3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.8" fill="currentColor"/><circle cx="17" cy="19.5" r="1.8" fill="currentColor"/></svg></i>dans la demande au syndic</span></p>
           <div class="prog"><span id="comptes-n"></span><span class="bar"><i id="comptes-bar"></i></span></div>
         </div>
       </div>
     </div>
-    <p class="note">Exemple inventé. C, M et S sont trois membres fictifs du conseil syndical.</p>
-  </div>
-</section>
-
-<section class="band soft f" id="gouvernance" data-rail="Les décisions">
-  <div class="in">
-    <h2>De la décision à la pièce, <span class="hl">sans maillon perdu</span></h2>
-    <p class="lead intro">Pour chaque dépense votée, CoproScope relie la résolution, le devis, la facture et la réception des travaux. Vous validez chaque maillon ; celui qui manque devient une demande au syndic.</p>
-    <div class="app">
-      <aside class="app-side" data-on="Contrôle"></aside>
-      <div class="app-main">
-        <div class="app-top"><b>Contrôle › Gouvernance</b>Ravalement de la façade sur rue · cliquez pour valider</div>
-        <div class="app-body">
-          <div class="chain" id="chaine-l">
-            <div class="node"><div class="k"><svg width="20" height="20"><use href="#vote"/></svg></div><div><small>Procès-verbal d'assemblée · juin 2025</small><b>Résolution 12 votée</b></div><button type="button">Je valide</button></div>
-            <div class="wire"></div>
-            <div class="node"><div class="k"><svg width="20" height="20"><use href="#doc"/></svg></div><div><small>Devis signé · juillet 2025</small><b>46 900 €</b></div><button type="button">Je valide</button></div>
-            <div class="wire"></div>
-            <div class="node"><div class="k"><svg width="20" height="20"><use href="#euro"/></svg></div><div><small>Facture payée · novembre 2025</small><b>48 200 €</b><small class="ecart">1 300 € de plus que le devis</small></div><button type="button">Je valide</button></div>
-            <div class="wire"></div>
-            <div class="node miss"><div class="k"><svg width="20" height="20"><use href="#miss"/></svg></div><div><small>Procès-verbal de réception des travaux</small><b>Aucune pièce trouvée</b></div><button type="button">Demander au syndic</button></div>
-          </div>
-          <div class="ask" id="chaine-ask" hidden><b>Demande préparée :</b> pouvez-vous nous transmettre le procès-verbal de réception des travaux de ravalement, et nous expliquer l'écart de 1 300 € entre le devis et la facture ?</div>
-        </div>
-      </div>
-    </div>
-    <p class="note">Exemple inventé.</p>
+    <p class="note">Exemple inventé. C, M et S sont trois membres fictifs du conseil syndical ; le « + » vous laisse donner votre avis.</p>
   </div>
 </section>
 
