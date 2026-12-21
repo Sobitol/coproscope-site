@@ -177,7 +177,7 @@ function creer(main) {
   page.addEventListener('pointerdown', e => {
     if (!pointage || e.button > 0) return;
     if (e.pointerType === 'touch') { touche = point(e); return; }
-    e.preventDefault(); page.setPointerCapture(e.pointerId); depart = point(e); neuf();
+    e.preventDefault(); try { page.setPointerCapture(e.pointerId); } catch { /* sans capture, le tracé reste possible */ } depart = point(e); neuf();
   });
   page.addEventListener('pointermove', e => { if (pointage && depart) poser(depart, point(e)); });
   const fin = () => { if (!depart) return; depart = null; const ok = trace && trace.offsetWidth > 12 && trace.offsetHeight > 8; garder.disabled = !ok; if (!ok) { trace?.remove(); trace = null; } };
@@ -216,7 +216,20 @@ function creer(main) {
   };
   const fermer = () => { finirPointage(); tiroir.hidden = true; main.classList.remove('lit'); };
   $('.lec-x', tiroir).addEventListener('click', fermer);
-  tiroir.addEventListener('keydown', e => { if (e.key === 'Escape') { if (pointage) $('.lec-annuler', pt).click(); else fermer(); } });
+  // Échap : annule d'abord un pointage en cours, sinon ferme
+  const echap = () => { if (pointage) $('.lec-annuler', pt).click(); else fermer(); };
+  tiroir.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); echap(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !tiroir.hidden && !tiroir.contains(e.target)) echap(); });
+  // Un clic ailleurs ferme le lecteur (demande du 21/12). Seul compte l'endroit où le geste COMMENCE : un tracé, un appui
+  // long ou un glissé commencé dans le lecteur ne le ferme jamais, même s'il finit dehors. Un pointage en cours n'est pas
+  // perdu sans signe : ce premier clic ailleurs l'annule (comme « Annuler (Échap) ») et le lecteur reste ouvert.
+  // Un clic sur ce qui ouvre un lecteur (une pièce « Lire », « Voir dans la pièce », « À pointer ») le laisse faire.
+  document.addEventListener('pointerdown', e => {
+    if (tiroir.hidden || tiroir.contains(e.target)) return;
+    if (pointage) { $('.lec-annuler', pt).click(); return; }
+    if (e.target.closest('tr.lisible, .lec-voir, .lec-piece')) return;
+    fermer();
+  }, true);
   return { ouvrir, fermer, pointes: () => src?.passages.length };
 }
 
