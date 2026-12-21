@@ -71,13 +71,16 @@ window.CS = (() => {
 
   // ---------- La rangée de partage, sous le titre de chaque page ----------
   const URL_SITE = 'https://coproscope.org', TEXTE = 'Je soutiens CoproScope, un logiciel libre et gratuit pour reprendre la main sur notre copropriété';
-  const t = encodeURIComponent(TEXTE), u = encodeURIComponent(URL_SITE);
+  // Chaque réseau partage l'adresse avec une étiquette de source (campagne « partage » + réseau) : la mesure d'audience sait ce qui amène du monde, sans donnée personnelle
+  const SRC = { copier: 'lien', email: 'mail', whatsapp: 'whatsapp', linkedin: 'linkedin', facebook: 'facebook' };
+  const adresse = id => `${URL_SITE}/?campaign=partage&src=${SRC[id] || id}`;
+  const t = encodeURIComponent(TEXTE), uu = id => encodeURIComponent(adresse(id));
   const RESEAUX = [
     { id: 'copier', nom: 'Copier le lien', icone: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' },
-    { id: 'email', nom: 'Partager par e-mail', href: `mailto:?subject=${encodeURIComponent('CoproScope : reprendre la main sur notre copropriété')}&body=${t}%20%3A%20${u}`, icone: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
-    { id: 'whatsapp', nom: 'Partager sur WhatsApp', href: `https://wa.me/?text=${t}%20%3A%20${u}`, icone: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' },
-    { id: 'linkedin', nom: 'Partager sur LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`, lettre: 'in' },
-    { id: 'facebook', nom: 'Partager sur Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}`, lettre: 'f' }
+    { id: 'email', nom: 'Partager par e-mail', href: `mailto:?subject=${encodeURIComponent('CoproScope : reprendre la main sur notre copropriété')}&body=${t}%20%3A%20${uu('email')}`, icone: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
+    { id: 'whatsapp', nom: 'Partager sur WhatsApp', href: `https://wa.me/?text=${t}%20%3A%20${uu('whatsapp')}`, icone: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' },
+    { id: 'linkedin', nom: 'Partager sur LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${uu('linkedin')}`, lettre: 'in' },
+    { id: 'facebook', nom: 'Partager sur Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${uu('facebook')}`, lettre: 'f' }
   ];
   document.querySelectorAll('[data-partage]').forEach(rang => {
     rang.setAttribute('aria-label', 'Partager la page');
@@ -104,7 +107,7 @@ window.CS = (() => {
       const n = el('span', 'pt-n'); n.hidden = true; b.append(n);
       b.addEventListener('click', () => {
         ecrire('/partages', { reseau: r.id }, true).catch(() => {});
-        if (r.id === 'copier') navigator.clipboard?.writeText(URL_SITE).then(() => { ok.textContent = 'Lien copié'; }, () => { ok.textContent = URL_SITE; }).finally(() => setTimeout(() => { ok.textContent = ''; }, 2500));
+        if (r.id === 'copier') navigator.clipboard?.writeText(adresse('copier')).then(() => { ok.textContent = 'Lien copié'; }, () => { ok.textContent = adresse('copier'); }).finally(() => setTimeout(() => { ok.textContent = ''; }, 2500));
       });
       liste.append(b);
     }
@@ -115,7 +118,7 @@ window.CS = (() => {
     lire('/partages').then(c => {
       document.querySelectorAll('[data-partage] .pt').forEach(b => {
         const v = c?.[b.dataset.reseau]; const n = b.querySelector('.pt-n');
-        if (entier(v) && v > 0) { n.textContent = v > 999 ? Math.floor(v / 1000) + ' k' : String(v); n.hidden = false; b.setAttribute('aria-label', `${b.title} (${v} partage${v > 1 ? 's' : ''})`); }
+        if (entier(v)) { n.textContent = v > 999 ? Math.floor(v / 1000) + ' k' : String(v); n.hidden = false; n.classList.toggle('zero', v === 0); b.setAttribute('aria-label', `${b.title} (${v} partage${v > 1 ? 's' : ''})`); }
       });
     }).catch(() => {});
   }
@@ -140,14 +143,16 @@ window.CS = (() => {
 
   // Le lien d'un réseau avec le mot de partage choisi (jamais pour « copier » : pas de lien)
   const lien = (id, texte) => {
-    const tt = encodeURIComponent(texte || TEXTE), plus = texte && /coproscope\.org/.test(texte) ? '' : `%20%3A%20${u}`;
+    const sansSchema = /coproscope\.org/.test(texte || '');
+    const corps = sansSchema ? texte.replace(/coproscope\.org(?![\/\w])/, `coproscope.org/?campaign=partage&src=${SRC[id] || id}`) : (texte || TEXTE);
+    const tt = encodeURIComponent(corps), plus = sansSchema ? '' : `%20%3A%20${uu(id)}`;
     return { email: `mailto:?subject=${encodeURIComponent('CoproScope : reprendre la main sur notre copropriété')}&body=${tt}${plus}`,
-      whatsapp: `https://wa.me/?text=${tt}${plus}`, linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
-      facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}` }[id] || null;
+      whatsapp: `https://wa.me/?text=${tt}${plus}`, linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${uu('linkedin')}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${uu('facebook')}` }[id] || null;
   };
   const compter = id => ecrire('/partages', { reseau: id }, true).catch(() => {});
   const icone = id => { const r = RESEAUX.find(x => x.id === id); return r ? { svg: r.icone, lettre: r.lettre } : null; };
   // Comme ecrire, mais rend la réponse JSON ; l'erreur porte le code HTTP dans son message
   const envoyer = (chemin, corps) => service ? fetch(service + chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }).then(r => r.ok ? r.json() : Promise.reject(new Error(String(r.status)))) : Promise.reject(new Error('bientot'));
-  return { service, MAIL, connecter, boutons, poser, lire, ecrire, envoyer, icone, lien, compter };
+  return { service, MAIL, connecter, boutons, poser, lire, ecrire, envoyer, icone, lien, compter, adresse };
 })();

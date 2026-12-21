@@ -221,7 +221,7 @@ function monter(f) {
         const b = href ? el('a', 'av-opt') : el('button', 'av-opt'); if (href) { b.href = href; if (id !== 'email') { b.target = '_blank'; b.rel = 'noopener noreferrer'; } } else b.type = 'button';
         if (ic) { const s = el('span', 'ic'); s.setAttribute('aria-hidden', 'true'); if (ic.svg) s.innerHTML = ic.svg; else s.textContent = ic.lettre; b.append(s); }
         b.append(el('span', 'av-opt-l', id === 'copier' ? 'Copier le lien' : id === 'email' ? 'Ouvrir ma messagerie' : 'Ouvrir ' + m));
-        b.addEventListener('click', () => { rep.envoye = true; colonne(); window.CS?.compter(id); if (id === 'copier') navigator.clipboard?.writeText('https://coproscope.org').then(() => dire('Lien copié.'), () => dire('Le lien est : https://coproscope.org')); });
+        b.addEventListener('click', () => { rep.envoye = true; colonne(); window.CS?.compter(id); if (id === 'copier') navigator.clipboard?.writeText(window.CS.adresse('copier')).then(() => dire('Lien copié.'), () => dire('Le lien est : https://coproscope.org')); });
         d.append(b);
       });
       champ.append(d); $('.av-astuce', f).textContent = 'Chaque lien s’ouvre dans votre messagerie ou à côté : rien ne part sans votre clic.';
@@ -252,7 +252,7 @@ function monter(f) {
   const reculer = () => { if (i === 0) return fermer(); i--; dire(''); etape(); };
 
   const valider = () => {
-    if (rep.media?.includes('Copier le lien')) navigator.clipboard?.writeText('https://coproscope.org').catch(() => {});
+    if (rep.media?.includes('Copier le lien')) navigator.clipboard?.writeText(window.CS.adresse('copier')).catch(() => {});
     if (!CONF.liste && enregistrer()) {
       dire('Les inscriptions ouvrent bientôt : votre souhait n’est pas encore enregistré, revenez nous voir.');
       setTimeout(() => { choisis = new Set(); rep = {}; invites = []; fermer(); }, 4500);

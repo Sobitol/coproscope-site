@@ -293,3 +293,7 @@ nav.top .pt-ouvre{display:none;align-items:center;gap:6px;min-height:40px;paddin
   nav.top .logo svg{width:32px;height:36px}
   nav.top .logo{gap:6px}
 }
+
+/* Compteurs de partage : sobres dans l'en-tête ; un vrai zéro est affiché, en neutre */
+nav.top .pt-n{top:-6px;right:-7px;min-width:16px;height:16px;font-size:10px;line-height:16px;padding:0 3px}
+.pt-n.zero{background:#8a9aa1}
