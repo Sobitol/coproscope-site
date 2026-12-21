@@ -9,8 +9,6 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const plat = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const MAIL = /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/;
 
-// La page Buy Me a Coffee du projet (donnée par la coordination le 21/12/2026). Un simple lien : aucune image de chez eux.
-const PAGE_DON = 'https://www.buymeacoffee.com/bthollet';
 const TEXTE_PARTAGE = 'Je soutiens CoproScope, un logiciel libre et gratuit pour reprendre la main sur notre copropriété : coproscope.org';
 const MEDIAS = ['Par e-mail', 'WhatsApp', 'LinkedIn', 'Facebook', 'Copier le lien'];
 // L'icône de chaque moyen de partage : la même que dans la rangée de partage du haut (commun.js)
@@ -26,7 +24,6 @@ const ENVIES = [
   { k: 'forum', t: 'Créer mon compte sur le forum d’entraide', court: 'Forum', d: 'Votre compte est créé tout de suite, avec la même adresse que vos autres envies : rien à ressaisir sur le forum.', mots: 'forum entraide communaute questions compte' },
   { k: 'asso', t: 'Promettre d’adhérer à la future association', court: 'Association', d: 'Vous serez invité à sa création. Rien à payer aujourd’hui.', mots: 'association adherer promesse regles transparence' },
   { k: 'contact', t: 'Nous contacter', court: 'Contact', d: 'Poser une question, partager une idée.', mots: 'contact question ecrire message idee' },
-  { k: 'don', t: 'Faire un don au développeur', court: 'Don', d: 'Un petit don via Buy Me a Coffee, une plateforme de dons, pour financer le temps passé sur CoproScope.', mots: 'don soutenir cafe financer aider buy coffee developpeur' }
 ];
 const court = k => ENVIES.find(e => e.k === k).court;
 // La vraie liste d'attente (Listmonk, double confirmation) : son adresse vient de config.js, jamais d'ici.
@@ -58,11 +55,8 @@ const ETAPES = [
   { id: 'nom', court: 'Pseudonyme', lib: 'Choisir mon pseudonyme pour le forum', t: 'texte', ph: 'Lettres, chiffres, point, tiret (3 à 20)', pour: ['forum'], fait: r => r.nom },
   { id: 'nom', court: 'Signature', lib: 'Signer mon message (facultatif)', t: 'texte', libre: true, ph: 'Votre prénom ou un pseudonyme', pour: ['mot'], si: (r, c) => !c.has('forum'), fait: r => r.nomVu },
   { id: 'role', court: 'Votre rôle', lib: 'Indiquer mon rôle dans la copropriété', t: 'pastilles', options: ['Membre du conseil syndical', 'Copropriétaire', 'Syndic bénévole', 'Syndic professionnel'], pour: ['beta'], fait: r => r.role },
-  { id: 'mdp', court: 'Mot de passe', lib: 'Choisir un mot de passe pour le forum', t: 'mdp', pour: ['forum'], fait: r => r.mdp },
-  { id: 'don', court: 'Don', lib: 'Faire un don au développeur', t: 'don', pour: ['don'], fait: r => r.don }
+  { id: 'mdp', court: 'Mot de passe', lib: 'Choisir un mot de passe pour le forum', t: 'mdp', pour: ['forum'], fait: r => r.mdp }
 ];
-const DON_AIDE = 'Un café offert, c’est un petit don via Buy Me a Coffee, une plateforme de dons. Il aide à financer le temps passé sur CoproScope. Paiement chez eux, jamais sur ce site.';
-const TASSE = '<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12h17v7a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z" fill="#ffdd00" stroke="#14232a" stroke-width="2"/><path d="M23 14h2.5a3.5 3.5 0 0 1 0 7H23" fill="none" stroke="#14232a" stroke-width="2"/><path d="M11 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5" fill="none" stroke="#14232a" stroke-width="2" stroke-linecap="round"/></svg>';
 
 function monter(f) {
   f.innerHTML = `<div class="av-grid"><div class="av-main">
@@ -80,7 +74,7 @@ function monter(f) {
   let choisis = new Set(), rep = {}, invites = [], liste = [], on = 0, actives = [], i = 0;
   let secret = ''; // le mot de passe du forum : en mémoire le temps de l'envoi, jamais affiché ni gardé ailleurs
   const faits = new Set();
-  const enregistrer = () => [...choisis].some(k => !['don', 'partager'].includes(k));
+  const enregistrer = () => [...choisis].some(k => !['partager'].includes(k));
   const dire = (t, err) => { msg.textContent = t; msg.hidden = !t; msg.classList.toggle('err', !!err); };
   const manque = () => {
     const st = actives[i]; if (!st || box.hidden) return '';
@@ -201,12 +195,6 @@ function monter(f) {
       x.addEventListener('blur', () => { if (x.value.trim()) { ajouter(x.value); x.value = ''; dess(); colonne(); } });
       d.append(x); champ.append(d); dess(); focus = x; $('.av-astuce', f).textContent = 'Une virgule après chaque adresse';
     }
-    if (st.t === 'don') {
-      const d = el('div', 'av-donb');
-      const a = el('a', 'av-don'); a.href = PAGE_DON; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = TASSE; a.append(el('span', '', 'Faire un don au développeur'));
-      a.addEventListener('click', () => { rep.don = true; colonne(); }); d.append(a, el('p', 'av-don-aide', DON_AIDE)); champ.append(d); focus = a;
-      $('.av-astuce', f).textContent = 'La page s’ouvre à côté. Puis Continuer.';
-    }
     if (st.t === 'fin') {
       const u = el('ul', 'av-recap');
       ENVIES.filter(e => choisis.has(e.k)).forEach(e => u.append(el('li', '', e.t)));
@@ -228,7 +216,6 @@ function monter(f) {
     if (st.t === 'invites') { if (v) ajouter(v); if (!invites.length) return dire('Tapez au moins une adresse.', true); }
     if (st.t === 'pastilles' && !rep[st.id]) return dire('Choisissez une réponse.', true);
     if (st.t === 'multi' && !rep[st.id]?.length) return dire('Cochez au moins un moyen de partage.', true);
-    if (st.t === 'don') rep.don = true;
     if (st.t === 'fin') return valider();
     dire(''); i++; etape();
   };
