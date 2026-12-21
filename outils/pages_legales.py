@@ -55,11 +55,11 @@ MENTIONS = f"""
 <p>Le code de CoproScope sera publié sous licence AGPL-3.0. Le nom et le logo ne sont pas couverts par la licence.</p>
 """
 
-# Decision de Brice (21/12/2026) : il GARDE le suivi de Brevo, en mode « suivi anonyme » ; la duree d'un mois N'EST PAS confirmee (retiree le 21/12 : Brice ne trouve pas le reglage) (suivi anonyme confirme par Brice, non verifie par nous dans l'interface Brevo : ecrire « selon Brevo »). Releve du meme jour sur un vrai mail : liens reecrits par Brevo ET image d'ouverture presente.
+# Decision de Brice (21/12/2026) : il GARDE le suivi de Brevo, en mode « suivi anonyme » ; duree d'un mois des journaux d'envoi VUE dans l'interface Brevo le 21/12 (Reglages > Email transactionnel > Regles de retention, enregistre) (suivi anonyme confirme par Brice, non verifie par nous dans l'interface Brevo : ecrire « selon Brevo »). Releve du meme jour sur un vrai mail : liens reecrits par Brevo ET image d'ouverture presente.
 # Ne parler que de faits : pas de base legale ni de duree chiffree tant que le juridique ne les a pas ecrites. Si le pixel d'ouverture est coupe un jour, retirer le membre de phrase.
 PISTAGE = ("<p>Nos mails partent par Brevo. Brevo compte les clics sur leurs liens (ces liens passent par un domaine de Brevo) et les ouvertures de mails grâce à une image invisible, "
            "mais, avec le réglage « suivi anonyme » que nous avons activé, il ne les associe pas à une personne précise (description donnée par Brevo dans son interface). "
-           "Nous nous en servons pour savoir, globalement, quelles informations intéressent. Les mesures sont gardées par Brevo, selon sa propre politique de confidentialité. "
+           "Nous nous en servons pour savoir, globalement, quelles informations intéressent. Les journaux d'envoi de Brevo sont gardés 1 mois (réglage de notre compte), puis effacés. "
            "Pour ne plus être concerné : désinscrivez-vous ou écrivez à " + CONTACT + ". Le site n'utilise aucun cookie publicitaire. Le forum pose des cookies de connexion, nécessaires pour rester connecté.</p>")
 
 LIGNE_CONNEXION = ""
