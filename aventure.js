@@ -69,8 +69,6 @@ function monter(f) {
     <p class="av-msg" role="status" hidden></p>
     <p class="av-rgpd">Votre adresse sert uniquement à vous prévenir de la sortie et des places de bêta. Vous pouvez vous désinscrire en un clic dans chaque mail. <a target="_blank" rel="noopener">Vos données personnelles</a></p>`;
   const lienDonnees = f.querySelector('.av-rgpd a'); lienDonnees.href = CONF.confidentialite || '#';
-  // En ligne, tant que la liste n'existe pas : le mur le dit, au lieu d'attendre un mot qui ne pourra pas s'y poser
-  if (!CONF.liste) { const v = document.querySelector('#wall .vide'); if (v) v.textContent = 'Le mur des mots ouvrira avec les inscriptions.'; document.querySelector('.compte')?.setAttribute('hidden', ''); }
   const inp = $('.av-in', f), toks = $('.av-toks', f), pan = $('.av-pan', f), ul = $('ul', pan), box = $('.av-box', f), champ = $('.av-champ', f), taches = $('.av-taches', f), msg = $('.av-msg', f);
   let choisis = new Set(), rep = {}, invites = [], liste = [], on = 0, actives = [], i = 0;
   const faits = new Set();
@@ -199,7 +197,7 @@ function monter(f) {
         const carte = el('div', 'mot pop'); carte.style.setProperty('--r', (Math.random() * 3 - 1.5).toFixed(1) + 'deg');
         carte.append(el('p', '', '« ' + rep.mot + ' »'), el('small', '', rep.nom || 'Anonyme'), el('span', 'attente', 'En attente : confirmez votre adresse'));
         $('.vide', mur)?.remove(); mur.prepend(carte);
-        const n = $$('.mot', mur).length; if ($('#mur-n')) $('#mur-n').textContent = n; if ($('#mur-t')) $('#mur-t').textContent = n > 1 ? 'mots sur le mur' : 'mot sur le mur';
+        const n = $$('.mot:not(.exemple)', mur).length; if ($('#mur-n')) $('#mur-n').textContent = n; if ($('#mur-t')) $('#mur-t').textContent = n > 1 ? 'mots sur le mur' : 'mot sur le mur';
       }
     }
     const versListe = rep.mail && VERS_LA_LISTE.some(k => choisis.has(k));
