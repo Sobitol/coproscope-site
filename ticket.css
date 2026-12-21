@@ -1,5 +1,6 @@
 /* Le nouveau ticket, dans le cadre du produit (TIC-9 : barre, signes, marge du ticket) */
 .tc-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:16px;min-height:420px;align-items:start}
+.tc-b[hidden]{display:none}
 .tc-main{display:flex;flex-direction:column;gap:10px;min-width:0}
 .tc-bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;background:#fff;border:1.5px solid var(--pb);border-radius:10px;padding:10px 14px;font:600 16px/1.9 Consolas,"Cascadia Mono",ui-monospace,monospace;color:var(--pt);cursor:text;min-height:92px;box-shadow:0 6px 18px -12px rgba(29,95,216,.5)}
 .tc-bar .pr{color:#8a99a6;margin-right:6px}
