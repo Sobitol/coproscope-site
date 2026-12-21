@@ -81,7 +81,20 @@ window.CS = (() => {
   ];
   document.querySelectorAll('[data-partage]').forEach(rang => {
     rang.setAttribute('aria-label', 'Partager la page');
-    rang.append(el('span', 'pt-lib', 'Partager'));
+    // Dans l'en-tête : sur téléphone, un seul bouton « Partager » qui ouvre le choix
+    const dansEnTete = rang.classList.contains('nav-partage');
+    const liste = dansEnTete ? el('div', 'pt-liste') : rang;
+    if (dansEnTete) {
+      const ouvre = el('button', 'pt-ouvre'); ouvre.type = 'button'; ouvre.setAttribute('aria-expanded', 'false'); ouvre.title = 'Partager';
+      ouvre.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.7 10.6l6.6-4M8.7 13.4l6.6 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+      ouvre.append(el('span', 'pt-ouvre-t', 'Partager'));
+      const ferme = () => { rang.classList.remove('ouvert'); ouvre.setAttribute('aria-expanded', 'false'); };
+      ouvre.addEventListener('click', e => { e.stopPropagation(); const o = rang.classList.toggle('ouvert'); ouvre.setAttribute('aria-expanded', String(o)); });
+      document.addEventListener('click', e => { if (!rang.contains(e.target)) ferme(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') ferme(); });
+      rang.append(ouvre, liste);
+    }
+    liste.append(el('span', 'pt-lib', 'Partager'));
     const ok = el('span', 'pt-ok'); ok.setAttribute('role', 'status');
     for (const r of RESEAUX) {
       const b = r.href ? el('a', 'pt') : el('button', 'pt');
@@ -93,16 +106,16 @@ window.CS = (() => {
         ecrire('/partages', { reseau: r.id }, true).catch(() => {});
         if (r.id === 'copier') navigator.clipboard?.writeText(URL_SITE).then(() => { ok.textContent = 'Lien copié'; }, () => { ok.textContent = URL_SITE; }).finally(() => setTimeout(() => { ok.textContent = ''; }, 2500));
       });
-      rang.append(b);
+      liste.append(b);
     }
-    rang.append(ok);
+    liste.append(ok);
   });
   // Les compteurs : seulement les clics sur NOS boutons, comptés par notre service
   if (service && document.querySelector('[data-partage]')) {
     lire('/partages').then(c => {
       document.querySelectorAll('[data-partage] .pt').forEach(b => {
         const v = c?.[b.dataset.reseau]; const n = b.querySelector('.pt-n');
-        if (entier(v)) { n.textContent = v > 999 ? Math.floor(v / 1000) + ' k' : String(v); n.hidden = false; b.setAttribute('aria-label', `${b.title} (${v} partage${v > 1 ? 's' : ''})`); }
+        if (entier(v) && v > 0) { n.textContent = v > 999 ? Math.floor(v / 1000) + ' k' : String(v); n.hidden = false; b.setAttribute('aria-label', `${b.title} (${v} partage${v > 1 ? 's' : ''})`); }
       });
     }).catch(() => {});
   }
@@ -122,8 +135,19 @@ window.CS = (() => {
     }).catch(() => {});
   });
 
+  // Les liens vers le forum posés dans la page (l'offre d'accueil) : cachés tant que le forum n'a pas d'adresse
+  document.querySelectorAll('[data-forum-lien]').forEach(a => { if (CONF.forum) a.href = CONF.forum; else a.hidden = true; });
+
+  // Le lien d'un réseau avec le mot de partage choisi (jamais pour « copier » : pas de lien)
+  const lien = (id, texte) => {
+    const tt = encodeURIComponent(texte || TEXTE), plus = texte && /coproscope\.org/.test(texte) ? '' : `%20%3A%20${u}`;
+    return { email: `mailto:?subject=${encodeURIComponent('CoproScope : reprendre la main sur notre copropriété')}&body=${tt}${plus}`,
+      whatsapp: `https://wa.me/?text=${tt}${plus}`, linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}` }[id] || null;
+  };
+  const compter = id => ecrire('/partages', { reseau: id }, true).catch(() => {});
   const icone = id => { const r = RESEAUX.find(x => x.id === id); return r ? { svg: r.icone, lettre: r.lettre } : null; };
   // Comme ecrire, mais rend la réponse JSON ; l'erreur porte le code HTTP dans son message
   const envoyer = (chemin, corps) => service ? fetch(service + chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }).then(r => r.ok ? r.json() : Promise.reject(new Error(String(r.status)))) : Promise.reject(new Error('bientot'));
-  return { service, MAIL, connecter, boutons, poser, lire, ecrire, envoyer, icone };
+  return { service, MAIL, connecter, boutons, poser, lire, ecrire, envoyer, icone, lien, compter };
 })();

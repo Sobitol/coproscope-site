@@ -14,7 +14,7 @@
 .av-in:focus-visible{outline:0}
 .av-line:focus-within{box-shadow:0 2px 0 #9fc4d1}
 .av-pan{border-radius:12px;padding:8px 0 4px;min-height:120px}
-.av-pan[hidden]{display:block;visibility:hidden}
+.av-pan[hidden]{display:none}
 .av-pan ul{list-style:none;margin:0;padding:0}
 .av-pan li{display:flex;align-items:center;gap:10px;padding:7px 12px;margin:2px 0 2px 14px;border-radius:7px;font-size:16px;color:#d9ecf2;cursor:pointer}
 .av-pan li::before{content:'';width:9px;height:9px;border-radius:2px;background:var(--org);flex:none}
@@ -188,9 +188,9 @@
 .av-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .av-tags i{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#ffffff1f;color:#d9ecf2}
 .av-env.fait .av-tags i{background:#dfe9ec;color:#35505a}
-/* Le don : ce qu'est Buy Me a Coffee, et le bouton */
+/* Le don : le bouton et son explication */
 .av-donb p{color:#d9ecf2;font-size:15px;margin:0 0 12px}
-.av-don{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:12px;background:#ffdd00;color:#14232a !important;font-weight:800;text-decoration:none}
+.av-don{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:12px;background:#e8731a;color:#14232a !important;font-weight:800;text-decoration:none}
 /* Fiche copropriétaire : modifier sur place */
 .fiche-mod{margin-top:12px;font:inherit;font-size:13px;font-weight:600;min-height:32px;padding:0 12px;border-radius:7px;border:1px solid #c9d3da;background:#fff;color:var(--pt);cursor:pointer}
 .fiche .edit{outline:2px solid var(--pb);border-radius:4px;background:#f3f7ff;padding:0 4px}
@@ -202,6 +202,7 @@
 .av-bientot .av-b1{font-size:clamp(22px,2.6vw,30px);font-weight:800;color:#fff}
 .av-b2{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
 .av-b2>span{font-size:14px;color:#cfe3ea;max-width:34em}
+.av-don.av-lien{background:#f4f7f8;color:var(--pet) !important}
 .av-don-aide{margin:10px 0 0;font-size:13px;color:#cfe3ea;max-width:36em;line-height:1.45}
 
 /* « Continuer ↵ » : collé en bas de l'écran tant que la barre est visible, pour qui n'a pas de touche Entrée */
@@ -245,3 +246,50 @@
 .av-nav{flex-wrap:wrap}
 .av-ret,.av-go-z{flex:none}
 .av-nav .av-manque{flex-basis:100%;margin-bottom:-2px}
+
+/* Le partage dans l'en-tête blanc : rangée de pastilles ; sur téléphone, un seul bouton « Partager » qui ouvre le choix */
+nav.top .nav-partage{display:flex;align-items:center;gap:6px;margin:0;position:static}
+nav.top .pt-liste{display:flex;align-items:center;gap:6px}
+nav.top .pt-lib{font-size:13px;font-weight:700;color:var(--mut);margin-right:2px}
+nav.top .pt{width:34px;height:34px;color:var(--ink);border-width:1.5px;font-size:13px}
+nav.top .pt:hover{background:var(--soft)}
+nav.top .pt-ok{position:absolute;top:100%;right:16px;margin-top:4px;padding:2px 8px;border-radius:6px;background:var(--ink);color:#fff;font-size:12px}
+nav.top .pt-ok:empty{display:none}
+nav.top .pt-ouvre{display:none;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+@media(max-width:1100px){nav.top .pt-lib{display:none}}
+@media(max-width:860px){
+  nav.top .pt-ouvre{display:inline-flex}
+  nav.top .pt-liste{display:none;position:absolute;left:0;right:0;top:100%;justify-content:center;gap:14px;padding:14px 16px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 8px 18px #14232a22}
+  nav.top .nav-partage.ouvert .pt-liste{display:flex}
+  nav.top .pt{width:44px;height:44px}
+  nav.top .pt-ok{right:auto;left:50%;transform:translateX(-50%);top:calc(100% + 64px)}
+}
+@media(max-width:560px){nav.top .pt-ouvre-t{display:none}nav.top .pt-ouvre{padding:0 9px}}
+
+/* L'offre, tout en haut de l'accueil : deux idées */
+.offre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:26px 0 8px;max-width:880px}
+.offre>div{border-radius:16px;padding:18px 20px;background:#ffffff14;border:1.5px solid #ffffff55;color:#fff}
+.offre h2{font-size:clamp(20px,2.2vw,26px);margin:0 0 6px;color:#fff}
+.offre p{margin:0 0 8px;font-size:16px;line-height:1.4;color:#ffffffe6}
+.offre .etat{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--org);color:#fff;margin-bottom:8px}
+.offre a{color:#fff;font-weight:700;text-decoration:underline;text-decoration-color:var(--org);text-decoration-thickness:.12em;text-underline-offset:.15em}
+@media(max-width:760px){.offre{grid-template-columns:minmax(0,1fr)}}
+/* Largeurs moyennes : tout tient sur une ligne dans l'en-tête */
+@media(max-width:1320px) and (min-width:861px){
+  nav.top{padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
+  nav.top .in{gap:8px 14px}
+  nav.top .btn{padding:0 14px;margin-left:0}
+  nav.top .pt{width:30px;height:30px}
+  nav.top .pt svg{width:16px;height:16px}
+  nav.top .nav-partage,nav.top .pt-liste{gap:4px}
+}
+/* Téléphone : l'en-tête garde logo, Forum, Partager et le bouton d'entrée sur une ligne */
+@media(max-width:560px){
+  nav.top .in{gap:6px}
+  nav.top .forum-n{display:none}
+  nav.top .btn{padding:0 9px;font-size:13px}
+  nav.top .pt-ouvre{min-height:38px;padding:0 8px}
+  nav.top .wm{font-size:17px}
+  nav.top .logo svg{width:32px;height:36px}
+  nav.top .logo{gap:6px}
+}
