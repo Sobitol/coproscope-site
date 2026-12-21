@@ -65,9 +65,9 @@ function monter(f) {
   f.innerHTML = `<div class="av-grid"><div class="av-main">
       <div class="av-line"><span class="pr">$</span><span class="av-toks"></span><input class="av-in" type="text" autocomplete="off" spellcheck="false" aria-label="Comment voulez-vous entrer dans l'aventure ?"></div>
       <div class="av-pan"><div class="tv-sh"><b>/</b><span>Mes envies</span><em>plusieurs choix possibles</em></div><ul role="listbox" aria-multiselectable="true"></ul>
-        <div class="av-pied"><span class="av-compte-envies"></span><button type="button" class="btn p av-go">Continuer</button></div></div>
+        <div class="av-pied"><span class="av-compte-envies"></span><span class="av-go-z"><button type="button" class="btn p av-go">Continuer ↵</button><small class="av-ou">ou appuyez sur Entrée</small></span></div></div>
       <div class="av-box" hidden><ol class="av-steps"></ol><div class="av-q"><label class="av-ql"></label><div class="av-champ"></div><p class="av-astuce"></p></div>
-        <div class="av-nav"><button type="button" class="av-ret">Retour</button><button type="button" class="btn p av-suiv">Suivant</button></div></div>
+        <div class="av-nav"><button type="button" class="av-ret">Retour</button><span class="av-go-z"><small class="av-manque" aria-live="polite"></small><button type="button" class="btn p av-suiv">Continuer ↵</button><small class="av-ou">ou appuyez sur Entrée</small></span></div></div>
     </div>
     <div class="av-side"><div class="tv-t">Les étapes</div><div class="av-taches"></div><p class="av-vide">Cochez une ou plusieurs envies : les étapes nécessaires s'affichent ici.</p></div></div>
     <p class="av-msg" role="status" hidden></p>
@@ -78,6 +78,19 @@ function monter(f) {
   const faits = new Set();
   const enregistrer = () => [...choisis].some(k => !['don', 'partager'].includes(k));
   const dire = (t, err) => { msg.textContent = t; msg.hidden = !t; msg.classList.toggle('err', !!err); };
+  const manque = () => {
+    const st = actives[i]; if (!st || box.hidden) return '';
+    const x = $('input, textarea', champ), v = x?.value.trim() ?? '';
+    if (st.t === 'zone' && !v) return 'Il manque votre texte';
+    if (st.t === 'texte' && !v && !st.libre) return 'Il manque votre pseudonyme';
+    if (st.t === 'mail' && !MAIL.test(v)) return 'Il manque une adresse e-mail valide';
+    if (st.t === 'mdp' && v.length < 8) return 'Au moins 8 caractères';
+    if (st.t === 'invites' && !invites.length && !v.split(/[,;\s]+/).some(m => MAIL.test(m))) return 'Tapez au moins une adresse';
+    if (st.t === 'pastilles' && !rep[st.id]) return 'Choisissez une réponse';
+    if (st.t === 'multi' && !rep[st.id]?.length) return 'Cochez au moins un moyen de partage';
+    return '';
+  };
+  const majSuiv = () => { const m = manque(); $('.av-suiv', f).disabled = !!m; $('.av-manque', f).textContent = m; };
   const etapesActives = () => ETAPES.filter(s => s.pour.some(k => choisis.has(k)) && (!s.si || s.si(rep, choisis)));
 
   // La colonne de droite : les étapes, chacune avec les envies qu'elle sert, cochée quand elle est faite
@@ -112,7 +125,7 @@ function monter(f) {
       ul.append(li);
     });
     const n = etapesActives().length;
-    $('.av-compte-envies', f).textContent = choisis.size ? `${choisis.size} envie${choisis.size > 1 ? 's' : ''} · ${n} étape${n > 1 ? 's' : ''} · Entrée pour continuer` : 'Cochez ce qui vous tente, puis Entrée.';
+    $('.av-compte-envies', f).textContent = choisis.size ? `${choisis.size} envie${choisis.size > 1 ? 's' : ''} · ${n} étape${n > 1 ? 's' : ''}` : 'Cochez au moins une envie';
     $('.av-go', f).disabled = !choisis.size;
   };
   const basculer = k => { choisis.has(k) ? choisis.delete(k) : choisis.add(k); inp.value = ''; dire(''); puces(); proposer(); colonne(); inp.focus(); };
@@ -136,7 +149,7 @@ function monter(f) {
       if (st.t !== 'mdp') x.value = rep[st.id] || (st.t === 'texte' ? rep.prenomFourni || '' : ''); champ.append(x); focus = x;
       if (st.t === 'mail' && window.CS) {
         if (rep.verifie) window.CS.poser(x, rep.verifie);
-        champ.append(window.CS.boutons(id => { window.CS.poser(x, id); rep.verifie = id; if (id.prenom) rep.prenomFourni = id.prenom; dire(''); }, t => dire(t, true)));
+        champ.append(window.CS.boutons(id => { window.CS.poser(x, id); rep.verifie = id; if (id.prenom) rep.prenomFourni = id.prenom; dire(''); majSuiv(); }, t => dire(t, true)));
       }
       $('.av-astuce', f).textContent = st.t === 'mdp' ? 'Le mot de passe reste masqué. Maquette : il n’est ni gardé, ni envoyé.' : st.libre ? 'Entrée pour passer' : 'Entrée pour continuer';
     }
@@ -150,7 +163,7 @@ function monter(f) {
         });
         d.append(b); if (j === 0) focus = b;
       });
-      champ.append(d); $('.av-astuce', f).textContent = multi ? 'Cochez un ou plusieurs moyens, puis Suivant' : 'Cliquez un choix';
+      champ.append(d); $('.av-astuce', f).textContent = multi ? 'Cochez un ou plusieurs moyens, puis Continuer' : 'Cliquez un choix';
     }
     if (st.t === 'invites') {
       const d = el('div', 'av-invites'); const x = el('input'); x.id = id; x.type = 'text'; x.inputMode = 'email'; x.placeholder = 'ami@example.org, voisine@example.org';
@@ -163,7 +176,7 @@ function monter(f) {
       const d = el('div', 'av-donb');
       const a = el('a', 'av-don'); a.href = PAGE_DON; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = TASSE; a.append(el('span', '', 'Faire un don au développeur'));
       a.addEventListener('click', () => { rep.don = true; colonne(); }); d.append(a, el('p', 'av-don-aide', DON_AIDE)); champ.append(d); focus = a;
-      $('.av-astuce', f).textContent = 'La page s’ouvre à côté. Puis Suivant.';
+      $('.av-astuce', f).textContent = 'La page s’ouvre à côté. Puis Continuer.';
     }
     if (st.t === 'fin') {
       const u = el('ul', 'av-recap');
@@ -172,9 +185,9 @@ function monter(f) {
       if (invites.length) u.append(el('li', 'sous', `${invites.length} invité${invites.length > 1 ? 's' : ''}`)); if (rep.mdp) u.append(el('li', 'sous', 'Compte : mot de passe choisi'));
       champ.append(u); $('.av-astuce', f).textContent = !CONF.liste && enregistrer() ? 'Entrée ou Valider. Les inscriptions ouvrent bientôt : rien ne sera enregistré pour l’instant.' : rep.mail && VERS_LA_LISTE.some(k => choisis.has(k)) ? 'Entrée ou Valider : votre adresse part vers la liste d’attente, un mail vous demandera de confirmer.' : 'Entrée ou Valider. Maquette : rien n’est envoyé.';
     }
-    $('.av-suiv', f).textContent = st.t === 'fin' ? 'Valider' : 'Suivant';
+    $('.av-suiv', f).textContent = st.t === 'fin' ? 'Valider ↵' : 'Continuer ↵';
     $('.av-ret', f).textContent = i === 0 ? 'Modifier mes envies' : 'Retour';
-    focus?.focus(); colonne();
+    focus?.focus(); colonne(); majSuiv();
   };
   const ajouter = v => v.split(/[,;\s]+/).filter(Boolean).forEach(m => { if (MAIL.test(m)) { if (!invites.includes(m)) invites.push(m); } else dire(`« ${m} » n'est pas une adresse complète.`, true); });
   const suivant = () => {
@@ -228,6 +241,8 @@ function monter(f) {
   });
   $('.av-go', f).addEventListener('click', ouvrir);
   $('.av-suiv', f).addEventListener('click', suivant);
+  champ.addEventListener('input', majSuiv);
+  champ.addEventListener('click', () => setTimeout(majSuiv));
   $('.av-ret', f).addEventListener('click', reculer);
   f.addEventListener('submit', e => e.preventDefault());
   puces(); proposer(); colonne();

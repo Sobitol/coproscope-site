@@ -27,8 +27,8 @@ if (hote && CS) {
       <div class="col-tete"><b id="col-titre">Les votes</b><button type="button" class="col-fermer" aria-label="Replier les votes">×</button></div>
       <p class="vt-intro">Ce que vous avez envie de voir, classé par vos votes. <span class="vt-etat"></span></p>
       <ol class="vt-liste" aria-label="Les options"></ol>
-      <form class="vt-form" novalidate hidden><label for="vt-mail">Votre adresse, pour que votre vote compte une fois</label><input id="vt-mail" type="email" autocomplete="email" placeholder="vous@example.org"><div class="vt-cx"></div><div class="vt-actes"><button type="submit" class="vt-ok">Voter</button><button type="button" class="vt-non">Annuler</button></div></form>
-      <form class="vt-prop" novalidate><label for="vt-idee">Une idée manque ?</label><input id="vt-idee" type="text" maxlength="80" placeholder="Votre idée"><input class="vt-prop-mail" type="email" autocomplete="email" placeholder="Votre adresse" aria-label="Votre adresse"><div class="vt-cx"></div><button type="submit">Proposer</button><small>L\u2019équipe relit chaque idée avant qu\u2019elle apparaisse.</small></form>
+      <form class="vt-form" novalidate hidden><label for="vt-mail">Votre adresse, pour que votre vote compte une fois</label><input id="vt-mail" type="email" autocomplete="email" placeholder="vous@example.org"><div class="vt-cx"></div><small class="vt-manque" aria-live="polite"></small><div class="vt-actes"><button type="submit" class="vt-ok" disabled>Voter ↵</button><button type="button" class="vt-non">Annuler</button></div></form>
+      <form class="vt-prop" novalidate><label for="vt-idee">Une idée manque ?</label><input id="vt-idee" type="text" maxlength="80" placeholder="Votre idée"><input class="vt-prop-mail" type="email" autocomplete="email" placeholder="Votre adresse" aria-label="Votre adresse"><div class="vt-cx"></div><button type="submit" class="vt-pp">Proposer ↵</button><small class="vt-manque" aria-live="polite"></small><small>L\u2019équipe relit chaque idée avant qu\u2019elle apparaisse.</small></form>
       <p class="vt-msg" role="status"></p>
     </div>`;
   hote.setAttribute('aria-labelledby', 'col-titre');
@@ -37,12 +37,19 @@ if (hote && CS) {
   const dire = t => { msg.textContent = t; };
   // Une adresse vérifiée par Google ou GitHub ne vit qu'en mémoire, le temps d'un envoi
   const jetons = new WeakMap();
-  const brancher = (zone, champ) => zone.append(CS.boutons(id => { CS.poser(champ, id); jetons.set(champ, id.jeton); dire(''); }, dire));
+  const brancher = (zone, champ) => zone.append(CS.boutons(id => { CS.poser(champ, id); jetons.set(champ, id.jeton); dire(''); majVote(); majProp(); }, dire));
   brancher($('.vt-cx', form), mail); brancher($('.vt-cx', prop), propMail);
   const corps = (champ, autre) => { const j = jetons.get(champ); return j ? { ...autre, email: champ.value.trim(), jeton: j } : { ...autre, email: champ.value.trim() }; };
   const oublier = champ => { champ.value = ''; champ.readOnly = false; delete champ.dataset.verifie; jetons.delete(champ); champ.parentElement.querySelector('.cx-ok')?.remove(); };
 
   let ouvert = false, choix = null;
+  const majVote = () => { const m = CS.MAIL.test(mail.value.trim()) ? '' : 'Il manque une adresse e-mail valide'; $('.vt-ok', hote).disabled = !!m; $('.vt-manque', form).textContent = m; };
+  const majProp = () => {
+    if (!ouvert) { $('.vt-manque', prop).textContent = ''; return; }
+    const m = idee.value.trim().length < 3 ? 'Écrivez votre idée' : CS.MAIL.test(propMail.value.trim()) ? '' : 'Il manque une adresse e-mail valide';
+    $('.vt-pp', hote).disabled = !!m; $('.vt-manque', prop).textContent = m;
+  };
+  form.addEventListener('input', majVote); prop.addEventListener('input', majProp);
   const dessiner = (options, avecChiffres) => {
     ol.replaceChildren(...options.map(o => {
       const li = el('li'), b = el('button', 'vt-b');
@@ -66,13 +73,13 @@ if (hote && CS) {
       if (!Array.isArray(options) || !options.length || !options.every(bon)) throw new Error('réponse inattendue');
       ouvert = true; etat.textContent = '';
       prop.querySelectorAll('input, button[type=submit]').forEach(x => { x.disabled = false; x.removeAttribute('title'); });
-      dessiner([...options].sort((a, b) => b.votes - a.votes || a.titre.localeCompare(b.titre, 'fr')), true);
+      dessiner([...options].sort((a, b) => b.votes - a.votes || a.titre.localeCompare(b.titre, 'fr')), true); majProp();
     }).catch(() => fermer('Le vote est momentanément indisponible.'));
   }
   ol.addEventListener('click', e => {
     const b = e.target.closest('.vt-b'); if (!b || !ouvert) return;
     choix = b.dataset.id; ol.querySelectorAll('.vt-b').forEach(x => x.classList.toggle('choisi', x === b));
-    form.hidden = false; dire(''); mail.focus();
+    form.hidden = false; dire(''); majVote(); mail.focus();
   });
   const annuler = () => { form.hidden = true; choix = null; ol.querySelectorAll('.choisi').forEach(x => x.classList.remove('choisi')); };
   $('.vt-non', hote).addEventListener('click', annuler);
@@ -83,7 +90,7 @@ if (hote && CS) {
     CS.ecrire('/votes/vote', corps(mail, { option: choix }))
       .then(() => { dire(mail.dataset.verifie ? 'Merci : votre vote est transmis.' : 'Vérifiez votre boîte : votre vote comptera après confirmation.'); oublier(mail); annuler(); })
       .catch(() => dire('Le vote n\u2019a pas pu partir. Réessayez dans un moment.'))
-      .finally(() => { ok.disabled = false; });
+      .finally(() => majVote());
   });
   prop.addEventListener('submit', e => {
     e.preventDefault(); if (!ouvert) return;
@@ -91,7 +98,7 @@ if (hote && CS) {
     if (titre.length < 3) { dire('Écrivez votre idée en quelques mots.'); idee.focus(); return; }
     if (!CS.MAIL.test(propMail.value.trim())) { dire('Il manque une adresse e-mail valide.'); propMail.focus(); return; }
     CS.ecrire('/votes/proposition', corps(propMail, { titre }))
-      .then(() => { dire('Merci : l\u2019équipe relit votre idée avant qu\u2019elle apparaisse.'); idee.value = ''; oublier(propMail); })
+      .then(() => { dire('Merci : l\u2019équipe relit votre idée avant qu\u2019elle apparaisse.'); idee.value = ''; oublier(propMail); majProp(); })
       .catch(() => dire('L\u2019idée n\u2019a pas pu partir. Réessayez dans un moment.'));
   });
 
