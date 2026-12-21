@@ -15,7 +15,8 @@ REGLAGES = {
     "ADRESSE_CONTACT": "contact@coproscope.org",
     "DATE_RELEVE": "21/12/2026",
     # Lignes conditionnelles : True seulement quand la chose est reellement en ligne.
-    "CONNEXION_GOOGLE_GITHUB_ACTIVE": False,
+    "CONNEXION_GITHUB_ACTIVE": True,   # actif le 21/12/2026 (lot connexions)
+    "CONNEXION_GOOGLE_ACTIVE": False,
     "DON_EN_LIGNE": False,
 }
 
@@ -62,9 +63,13 @@ PISTAGE = ("<p>Nos mails partent par Brevo. Brevo compte les clics sur leurs lie
            + CONTACT + ". Le site n'utilise aucun cookie publicitaire. Le forum pose des cookies de connexion, nécessaires pour rester connecté.</p>")
 
 LIGNE_CONNEXION = ""
-if R["CONNEXION_GOOGLE_GITHUB_ACTIVE"]:
-    LIGNE_CONNEXION = ("<tr><td>Vous vous connectez avec Google ou GitHub</td><td>Votre adresse vérifiée et votre prénom sont lus une fois, puis oubliés par notre service</td>"
-                       "<td>Vous éviter de retaper votre adresse</td><td>Rien n'est conservé par notre service. Google ou GitHub savent que vous vous connectez à ce forum</td></tr>")
+HORS_UE_GITHUB = ""
+if R["CONNEXION_GITHUB_ACTIVE"]:
+    LIGNE_CONNEXION = ("<tr><td>Vous vous connectez avec GitHub</td><td>Notre service lit chez GitHub votre adresse principale vérifiée et votre prénom, les affiche sur la page, puis les oublie ; rien n'est conservé. "
+                       "Pour un vote, il ne garde qu'une empreinte de l'adresse. Sur le forum, un compte créé par GitHub garde l'adresse vérifiée, votre nom d'utilisateur GitHub (proposé comme pseudo) et l'identifiant GitHub qui relie le compte</td>"
+                       "<td>Vous éviter de retaper votre adresse</td><td>Pour le forum : comme un compte forum (tant qu'il existe). Pour notre service : rien n'est conservé. GitHub sait que vous vous connectez à ce forum</td></tr>")
+    HORS_UE_GITHUB = (" Si vous vous connectez avec GitHub, vos données sont échangées avec GitHub, société américaine. Selon sa déclaration de confidentialité "
+                      "(version du 27/04/2026, lue le 21/12/2026), GitHub adhère au cadre de protection des données UE-États-Unis et utilise les clauses contractuelles types de la Commission européenne.")
 
 CONFIDENTIALITE = f"""
 <h2>Qui est responsable ?</h2>
@@ -87,7 +92,7 @@ CONFIDENTIALITE = f"""
 <p>Nous-mêmes ; nos prestataires Brevo (envoi des mails), IONOS (serveur) et GitHub (page d'accueil) : ils traitent des données pour notre compte, selon leurs propres conditions et politiques de confidentialité, consultables sur leurs sites. Le public, pour ce que vous publiez sur le forum. Nous ne revendons jamais une adresse.</p>
 
 <h2>Hors de l'Union européenne ?</h2>
-<p>Notre serveur est en Allemagne (centre de données IONOS, à Karlsruhe). Brevo (envoi des mails) est une société française ; ses prestataires éventuels hors de l'Union, comme ceux de GitHub, société américaine qui sert la page d'accueil, sont décrits dans leurs politiques de confidentialité. Nous ne pouvons pas affirmer qu'aucune donnée ne sorte de l'Union via ces prestataires.</p>
+<p>Notre serveur est en Allemagne (centre de données IONOS, à Karlsruhe). Brevo (envoi des mails) est une société française ; ses prestataires éventuels hors de l'Union, comme ceux de GitHub, société américaine qui sert la page d'accueil, sont décrits dans leurs politiques de confidentialité. Nous ne pouvons pas affirmer qu'aucune donnée ne sorte de l'Union via ces prestataires.{HORS_UE_GITHUB}</p>
 
 <h2>Mesure des clics et des ouvertures</h2>
 {PISTAGE}
