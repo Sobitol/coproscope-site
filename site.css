@@ -129,3 +129,32 @@ footer .wm{font-size:17px;color:var(--ink)}
 .compteurs b{font-size:clamp(32px,4vw,48px);font-weight:800;line-height:1;color:var(--org)}
 .compteurs span{font-weight:700}
 .compteurs small{width:100%;font-size:13px;opacity:.8}
+
+/* Connexion simplifiée, sous un champ d'adresse (commun.js) */
+.cx{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px}
+.cx-ou{opacity:.8}
+.cx-b{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.cx-b:disabled{opacity:.6;cursor:not-allowed}
+.cx-b small{font-size:11px;font-weight:600;opacity:.85}
+.cx-ok{display:block;margin-top:4px;font-size:12px;font-weight:700}
+input[readonly][data-verifie]{opacity:.85}
+/* La rangée de partage : compteur par réseau, seulement les clics sur nos boutons */
+.pt{position:relative}
+.pt-n{position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--org);color:#fff;font:700 11px/18px "Segoe UI",system-ui,sans-serif;text-align:center}
+.pt-n[hidden]{display:none}
+.partage.sous-titre{margin:26px 0 6px}
+/* Le bouton Forum de l'en-tête */
+nav.top .forum{display:inline-flex;align-items:center;gap:6px;position:relative;font-weight:600;color:var(--ink);text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px}
+nav.top .forum.bientot{opacity:.75;cursor:default}
+nav.top .forum small{font-size:11px;font-weight:600;color:var(--mut)}
+.forum-n{min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--acc);color:var(--onacc,#fff);font-size:12px;font-weight:800;line-height:20px;text-align:center}
+.forum-n[hidden]{display:none}
+/* Téléphone : l'en-tête tient sur une ligne avec le bouton Forum */
+@media(max-width:560px){
+  nav.top{padding-left:12px;padding-right:12px}
+  nav.top .in{gap:8px;flex-wrap:nowrap}
+  nav.top .forum{padding:5px 9px}
+  nav.top .forum small{display:none}
+  nav.top .btn{margin-left:0;padding:0 11px;font-size:13.5px;white-space:nowrap;min-height:40px}
+  nav.top .in>a:first-child{flex:none}
+}

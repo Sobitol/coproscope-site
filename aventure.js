@@ -133,7 +133,11 @@ function monter(f) {
     if (st.t === 'texte' || st.t === 'mail' || st.t === 'mdp') {
       const x = el('input'); x.id = id; x.type = st.t === 'mail' ? 'email' : st.t === 'mdp' ? 'password' : 'text';
       x.autocomplete = st.t === 'mail' ? 'email' : st.t === 'mdp' ? 'new-password' : 'nickname'; x.placeholder = st.ph || (st.t === 'mail' ? 'vous@example.org' : st.t === 'mdp' ? '8 caractères au moins' : '');
-      if (st.t !== 'mdp') x.value = rep[st.id] || ''; champ.append(x); focus = x;
+      if (st.t !== 'mdp') x.value = rep[st.id] || (st.t === 'texte' ? rep.prenomFourni || '' : ''); champ.append(x); focus = x;
+      if (st.t === 'mail' && window.CS) {
+        if (rep.verifie) window.CS.poser(x, rep.verifie);
+        champ.append(window.CS.boutons(id => { window.CS.poser(x, id); rep.verifie = id; if (id.prenom) rep.prenomFourni = id.prenom; dire(''); }, t => dire(t, true)));
+      }
       $('.av-astuce', f).textContent = st.t === 'mdp' ? 'Le mot de passe reste masqué. Maquette : il n’est ni gardé, ni envoyé.' : st.libre ? 'Entrée pour passer' : 'Entrée pour continuer';
     }
     if (st.t === 'pastilles' || st.t === 'multi') {
@@ -177,7 +181,7 @@ function monter(f) {
     const st = actives[i], x = $('input, textarea', champ), v = x?.value.trim() ?? '';
     if (st.t === 'zone') { if (!v) return dire('Il manque votre texte.', true); rep[st.id] = v; }
     if (st.t === 'texte') { if (!v && !st.libre) return dire('Il manque votre pseudonyme.', true); if (v) rep[st.id] = v; else delete rep[st.id]; if (st.libre) rep.nomVu = true; }
-    if (st.t === 'mail') { if (!MAIL.test(v)) return dire('Il manque une adresse e-mail valide.', true); rep.mail = v; }
+    if (st.t === 'mail') { if (!MAIL.test(v)) return dire('Il manque une adresse e-mail valide.', true); rep.mail = v; if (rep.verifie && rep.verifie.email !== v) delete rep.verifie; }
     if (st.t === 'mdp') { if (v.length < 8) return dire('Au moins 8 caractères.', true); rep.mdp = true; x.value = ''; }
     if (st.t === 'invites') { if (v) ajouter(v); if (!invites.length) return dire('Tapez au moins une adresse.', true); }
     if (st.t === 'pastilles' && !rep[st.id]) return dire('Choisissez une réponse.', true);
@@ -201,7 +205,7 @@ function monter(f) {
     const finir = texte => { colonne(true); choisis.forEach(k => faits.add(k)); dire(texte); setTimeout(() => { choisis = new Set(); rep = {}; invites = []; fermer(); }, 2600); };
     if (!versListe) return finir('C’est noté.' + (reste || ' Maquette : rien n’est envoyé.') + ' Et maintenant ?');
     const bouton = $('.av-suiv', f); bouton.disabled = true; dire('Inscription en cours…');
-    inscrire(rep.mail, rep.nom, VERS_LA_LISTE.filter(k => choisis.has(k)))
+    inscrire(rep.mail, rep.nom || rep.prenomFourni, VERS_LA_LISTE.filter(k => choisis.has(k)))
       .then(() => finir('Vérifiez votre boîte : un mail vous demande de confirmer votre inscription. Vous ne serez inscrit qu’après avoir cliqué.' + reste))
       .catch(e => e instanceof ListeIntrouvable
         ? dire('Cette inscription n’est pas disponible pour le moment : rien n’a été enregistré. Revenez nous voir.')

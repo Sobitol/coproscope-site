@@ -5,6 +5,11 @@ window.COPROSCOPE = {
   liste: '',
   // Les deux compteurs (inscrits confirmés seulement), mis à jour par la coordination. Masqués tant que liste est vide.
   compteurs: 'compteurs.json',
+  // Notre service (votes, compteurs de partage, connexion avec Google ou GitHub). Vide tant qu'il n'existe pas :
+  // boutons visibles mais fermés « bientôt », aucun compteur, aucun appel réseau.
+  service: '',
+  // Le forum d'entraide (prévu : https://forum.coproscope.org). Vide tant qu'il n'est pas en ligne : bouton « bientôt ».
+  forum: '',
   // La page sur les données personnelles (brouillon, texte final à venir)
   confidentialite: 'https://github.com/bthollet/coproscope-org/blob/main/docs/donnees-personnelles.md'
 };

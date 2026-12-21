@@ -218,13 +218,6 @@ if (tkT) TICKETS.forEach(([n, t, sorte, urg, qui, depuis, k]) => {
   tr.append(el('td', '', n), el('td', '', t), el('td', '', sorte), tdu, el('td', '', qui), el('td', 'n', depuis)); tkT.append(tr);
 });
 
-// ---------- La rangée de partage : « Copier le lien » (les autres boutons sont de simples liens de partage) ----------
-$$('[data-copier]').forEach(b => b.addEventListener('click', async () => {
-  const ok = b.closest('.partage')?.querySelector('.pt-ok');
-  try { await navigator.clipboard.writeText(b.dataset.copier); if (ok) ok.textContent = 'Lien copié'; }
-  catch { if (ok) ok.textContent = b.dataset.copier; }
-  setTimeout(() => { if (ok) ok.textContent = ''; }, 2500);
-}));
 
 // ---------- 8. Le repère de lecture près de l'ascenseur ----------
 const parties = $$('[data-rail]');
