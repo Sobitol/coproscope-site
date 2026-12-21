@@ -22,7 +22,7 @@ const ENVIES = [
   { k: 'forum', t: "M'inscrire au futur forum d'entraide", court: 'Forum', d: 'Votre compte vous attendra à l’ouverture du forum.', mots: 'forum entraide communaute questions' },
   { k: 'asso', t: 'Promettre d’adhérer à la future association', court: 'Association', d: 'Vous serez invité à sa création. Rien à payer aujourd’hui.', mots: 'association adherer promesse regles transparence' },
   { k: 'contact', t: 'Nous contacter', court: 'Contact', d: 'Poser une question, partager une idée.', mots: 'contact question ecrire message idee' },
-  { k: 'don', t: 'Faire un don', court: 'Don', d: 'Offrir un café au projet sur Buy Me a Coffee, une plateforme de dons aux développeurs.', mots: 'don soutenir cafe financer aider buy coffee' }
+  { k: 'don', t: 'Faire un don au développeur', court: 'Don', d: 'Un petit don via Buy Me a Coffee, une plateforme de dons, pour financer le temps passé sur CoproScope.', mots: 'don soutenir cafe financer aider buy coffee developpeur' }
 ];
 const court = k => ENVIES.find(e => e.k === k).court;
 // La vraie liste d'attente (Listmonk, double confirmation) : son adresse vient de config.js, jamais d'ici.
@@ -52,23 +52,12 @@ const ETAPES = [
   { id: 'role', court: 'Votre rôle', lib: 'Indiquer mon rôle dans la copropriété', t: 'pastilles', options: ['Membre du conseil syndical', 'Copropriétaire', 'Syndic bénévole', 'Syndic professionnel'], pour: ['beta'], fait: r => r.role },
   { id: 'compte', court: 'Compte', lib: 'Créer mon compte CoproScope ?', t: 'pastilles', options: ['Oui, créer mon compte', 'Pas maintenant'], pour: AVEC_MAIL, si: (r, c) => !c.has('forum'), fait: r => r.compte },
   { id: 'mdp', court: 'Mot de passe', lib: 'Choisir un mot de passe', t: 'mdp', pour: ['forum', ...AVEC_MAIL], si: (r, c) => c.has('forum') || r.compte === 'Oui, créer mon compte', fait: r => r.mdp },
-  { id: 'don', court: 'Don', lib: 'Offrir un café sur Buy Me a Coffee', t: 'don', pour: ['don'], fait: r => r.don }
+  { id: 'don', court: 'Don', lib: 'Faire un don au développeur', t: 'don', pour: ['don'], fait: r => r.don }
 ];
+const DON_AIDE = 'Un café offert, c’est un petit don via Buy Me a Coffee, une plateforme de dons. Il aide à financer le temps passé sur CoproScope. Paiement chez eux, jamais sur ce site.';
 const TASSE = '<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12h17v7a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z" fill="#ffdd00" stroke="#14232a" stroke-width="2"/><path d="M23 14h2.5a3.5 3.5 0 0 1 0 7H23" fill="none" stroke="#14232a" stroke-width="2"/><path d="M11 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5" fill="none" stroke="#14232a" stroke-width="2" stroke-linecap="round"/></svg>';
 
-// En ligne, tant que la liste n'existe pas (config.js : liste vide) : un message simple, sans champ qui ne marche pas.
-function bientot(f) {
-  f.innerHTML = `<div class="av-bientot"><p class="av-b1">Les inscriptions ouvrent bientôt. Revenez nous voir.</p>
-    <p>Être prévenu de la sortie, devenir bêta-testeur, rejoindre le forum ou la future association : tout s'ouvrira ici.</p>
-    <div class="av-b2"><a class="av-don" target="_blank" rel="noopener">${TASSE}<span>Offrir un café sur Buy Me a Coffee</span></a><span>Buy Me a Coffee est une plateforme de petits dons aux développeurs. Le paiement se fait chez eux, jamais sur ce site.</span></div></div>`;
-  f.querySelector('.av-don').href = PAGE_DON;
-  const sec = f.closest('section, main');
-  sec?.querySelectorAll('.intro, .compte, #wall, #wall + .note, .suite, .suite + .note').forEach(x => { x.hidden = true; });
-  $$('[data-av]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }));
-}
-
 function monter(f) {
-  if (!CONF.liste) return bientot(f);
   f.innerHTML = `<div class="av-grid"><div class="av-main">
       <div class="av-line"><span class="pr">$</span><span class="av-toks"></span><input class="av-in" type="text" autocomplete="off" spellcheck="false" aria-label="Comment voulez-vous entrer dans l'aventure ?"></div>
       <div class="av-pan"><div class="tv-sh"><b>/</b><span>Mes envies</span><em>plusieurs choix possibles</em></div><ul role="listbox" aria-multiselectable="true"></ul>
@@ -80,9 +69,12 @@ function monter(f) {
     <p class="av-msg" role="status" hidden></p>
     <p class="av-rgpd">Votre adresse sert uniquement à vous prévenir de la sortie et des places de bêta. Vous pouvez vous désinscrire en un clic dans chaque mail. <a target="_blank" rel="noopener">Vos données personnelles</a></p>`;
   const lienDonnees = f.querySelector('.av-rgpd a'); lienDonnees.href = CONF.confidentialite || '#';
+  // En ligne, tant que la liste n'existe pas : le mur le dit, au lieu d'attendre un mot qui ne pourra pas s'y poser
+  if (!CONF.liste) { const v = document.querySelector('#wall .vide'); if (v) v.textContent = 'Le mur des mots ouvrira avec les inscriptions.'; document.querySelector('.compte')?.setAttribute('hidden', ''); }
   const inp = $('.av-in', f), toks = $('.av-toks', f), pan = $('.av-pan', f), ul = $('ul', pan), box = $('.av-box', f), champ = $('.av-champ', f), taches = $('.av-taches', f), msg = $('.av-msg', f);
   let choisis = new Set(), rep = {}, invites = [], liste = [], on = 0, actives = [], i = 0;
   const faits = new Set();
+  const enregistrer = () => [...choisis].some(k => !['don', 'partager'].includes(k));
   const dire = (t, err) => { msg.textContent = t; msg.hidden = !t; msg.classList.toggle('err', !!err); };
   const etapesActives = () => ETAPES.filter(s => s.pour.some(k => choisis.has(k)) && (!s.si || s.si(rep, choisis)));
 
@@ -163,9 +155,8 @@ function monter(f) {
     }
     if (st.t === 'don') {
       const d = el('div', 'av-donb');
-      d.append(el('p', '', 'Buy Me a Coffee est une plateforme qui permet de faire un petit don à des développeurs et à des créateurs : le prix d’un café, ou plus. Le paiement se fait chez eux, jamais sur ce site.'));
-      const a = el('a', 'av-don'); a.href = PAGE_DON; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = TASSE; a.append(el('span', '', 'Offrir un café sur Buy Me a Coffee'));
-      a.addEventListener('click', () => { rep.don = true; colonne(); }); d.append(a); champ.append(d); focus = a;
+      const a = el('a', 'av-don'); a.href = PAGE_DON; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = TASSE; a.append(el('span', '', 'Faire un don au développeur'));
+      a.addEventListener('click', () => { rep.don = true; colonne(); }); d.append(a, el('p', 'av-don-aide', DON_AIDE)); champ.append(d); focus = a;
       $('.av-astuce', f).textContent = 'La page s’ouvre à côté. Puis Suivant.';
     }
     if (st.t === 'fin') {
@@ -173,7 +164,7 @@ function monter(f) {
       ENVIES.filter(e => choisis.has(e.k)).forEach(e => u.append(el('li', '', e.t)));
       if (rep.mail) u.append(el('li', 'sous', 'Adresse : ' + rep.mail)); if (rep.media?.length) u.append(el('li', 'sous', 'Partage : ' + rep.media.join(', ')));
       if (invites.length) u.append(el('li', 'sous', `${invites.length} invité${invites.length > 1 ? 's' : ''}`)); if (rep.mdp) u.append(el('li', 'sous', 'Compte : mot de passe choisi'));
-      champ.append(u); $('.av-astuce', f).textContent = rep.mail && VERS_LA_LISTE.some(k => choisis.has(k)) ? 'Entrée ou Valider : votre adresse part vers la liste d’attente, un mail vous demandera de confirmer.' : 'Entrée ou Valider. Maquette : rien n’est envoyé.';
+      champ.append(u); $('.av-astuce', f).textContent = !CONF.liste && enregistrer() ? 'Entrée ou Valider. Les inscriptions ouvrent bientôt : rien ne sera enregistré pour l’instant.' : rep.mail && VERS_LA_LISTE.some(k => choisis.has(k)) ? 'Entrée ou Valider : votre adresse part vers la liste d’attente, un mail vous demandera de confirmer.' : 'Entrée ou Valider. Maquette : rien n’est envoyé.';
     }
     $('.av-suiv', f).textContent = st.t === 'fin' ? 'Valider' : 'Suivant';
     $('.av-ret', f).textContent = i === 0 ? 'Modifier mes envies' : 'Retour';
@@ -197,6 +188,11 @@ function monter(f) {
 
   const valider = () => {
     if (rep.media?.includes('Copier le lien')) navigator.clipboard?.writeText('https://coproscope.org').catch(() => {});
+    if (!CONF.liste && enregistrer()) {
+      dire('Les inscriptions ouvrent bientôt : votre souhait n’est pas encore enregistré, revenez nous voir.');
+      setTimeout(() => { choisis = new Set(); rep = {}; invites = []; fermer(); }, 4500);
+      return;
+    }
     if (choisis.has('mot')) {
       const mur = $('#wall');
       if (mur) {
