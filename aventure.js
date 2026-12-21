@@ -11,7 +11,8 @@ const MAIL = /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/;
 
 const TEXTE_PARTAGE = 'Je soutiens CoproScope, un logiciel libre et gratuit pour reprendre la main sur notre copropriété : coproscope.org';
 const CONF = window.COPROSCOPE || {};
-// Le lien de don vient du réglage du site (config.js, clé « don »), jamais écrit ici. Sans lien https, l'envie « don » n'existe pas.
+// Le lien de soutien vient du réglage du site (config.js, clé « don »), jamais écrit ici. Sans lien https, l'envie « soutien » n'existe pas.
+// Réglages facultatifs : « don_objectif » (ex. « 1 000 € ») et « don_fin » (ex. « 21/03/2027 ») : la phrase de l'objectif ne s'écrit que si les deux existent.
 const PAGE_DON = /^https:\/\//.test(CONF.don || '') ? CONF.don : '';
 const MEDIAS = ['Par e-mail', 'WhatsApp', 'LinkedIn', 'Facebook', 'Copier le lien'];
 // L'icône de chaque moyen de partage : la même que dans la rangée de partage du haut (commun.js)
@@ -27,7 +28,7 @@ const ENVIES = [
   { k: 'asso', t: 'Promettre d’adhérer à la future association', court: 'Association', d: 'Vous serez invité à sa création. Rien à payer aujourd’hui.', mots: 'association adherer promesse regles transparence' },
   { k: 'contact', t: 'Poser une question, donner un avis', court: 'Question', d: 'Sur le forum d’entraide : une question, une idée, un encouragement. Les autres membres peuvent répondre aussi.', mots: 'contact question ecrire message idee avis encouragement equipe forum' },
 ];
-if (PAGE_DON) ENVIES.push({ k: 'don', t: 'Faire un don', court: 'Don', d: 'Un don facultatif, sans contrepartie, pour financer le temps passé sur CoproScope.', mots: 'don soutenir financer aider' });
+if (PAGE_DON) ENVIES.push({ k: 'don', t: 'Soutenir le projet', court: 'Soutien', d: 'Soutien facultatif, sans contrepartie, pour couvrir des frais du projet (outils, abonnements, démarches).', mots: 'soutien soutenir don aider frais' });
 const court = k => ENVIES.find(e => e.k === k).court;
 // La vraie liste d'attente (Listmonk, double confirmation) : son adresse vient de config.js, jamais d'ici.
 const CONTACT = 'contact@coproscope.org';
@@ -58,8 +59,9 @@ const ETAPES = [
   { id: 'mdp', court: 'Mot de passe', lib: 'Choisir un mot de passe pour le forum', t: 'mdp', pour: ['forum'], fait: r => r.mdp },
   { id: 'forumlien', court: 'Forum', lib: 'Écrire sur le forum', t: 'lien', pour: ['contact'], fait: r => r.forumlien }
 ];
-if (PAGE_DON) ETAPES.push({ id: 'don', court: 'Don', lib: 'Faire un don', t: 'don', pour: ['don'], fait: r => r.don });
-const DON_AIDE = 'Don facultatif, sans contrepartie. Le logiciel reste libre et gratuit, avec ou sans don. Un don n’ouvre aucun droit, aucun support, aucune fonction réservée. Le paiement se fait chez le service de don, jamais sur ce site.';
+if (PAGE_DON) ETAPES.push({ id: 'don', court: 'Soutien', lib: 'Soutenir le projet', t: 'don', pour: ['don'], fait: r => r.don });
+const OBJECTIF = CONF.don_objectif && CONF.don_fin ? ' Objectif : ' + CONF.don_objectif + ' jusqu’au ' + CONF.don_fin + '.' : '';
+const DON_AIDE = 'Soutien facultatif au projet, sans contrepartie.' + OBJECTIF + ' Pour couvrir des frais du projet (outils, abonnements, démarches). Le logiciel reste libre et gratuit, avec ou sans soutien. Un soutien n’ouvre aucun droit, aucun support, aucune fonction réservée. Le paiement se fait chez le service de soutien, jamais sur ce site.';
 const COEUR = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z" fill="currentColor"/></svg>';
 const FORUM_AIDE = 'Le forum d’entraide est ouvert : posez votre question ou partagez votre idée, les autres membres pourront répondre. Votre compte du forum se crée avec l’envie « Créer mon compte sur le forum ».';
 
@@ -202,7 +204,7 @@ function monter(f) {
     }
     if (st.t === 'don') {
       const d = el('div', 'av-donb');
-      const a = el('a', 'av-don'); a.href = PAGE_DON; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = COEUR; a.append(el('span', '', 'Faire un don'));
+      const a = el('a', 'av-don'); a.href = PAGE_DON; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = COEUR; a.append(el('span', '', 'Soutenir le projet'));
       a.addEventListener('click', () => { rep.don = true; colonne(); }); d.append(a, el('p', 'av-don-aide', DON_AIDE)); champ.append(d); focus = a;
       $('.av-astuce', f).textContent = 'La page s’ouvre à côté. Puis Continuer.';
     }
