@@ -73,12 +73,12 @@ function monter(f) {
     </div>
     <div class="av-side"><div class="tv-t">Les étapes</div><div class="av-taches"></div><p class="av-vide">Cochez une ou plusieurs envies : les étapes nécessaires s'affichent ici.</p></div></div>
     <p class="av-msg" role="status" hidden></p>
-    <p class="av-rgpd">Votre adresse sert uniquement à ce que vous avez choisi ici. Vous pouvez vous désinscrire en un clic dans chaque mail. <a target="_blank" rel="noopener">Vos données personnelles</a></p>`;
+    <p class="av-rgpd">Votre adresse sert uniquement à ce que vous avez choisi ici. Vous pouvez vous désinscrire en un clic dans chaque mail. Nos mails comptent les clics sur leurs liens (via Brevo). <a target="_blank" rel="noopener">Vos données personnelles</a></p>`;
   const lienDonnees = f.querySelector('.av-rgpd a'); lienDonnees.href = CONF.confidentialite || '#';
   // Le responsable (pseudo) vient du réglage du site, jamais d'un fichier versionné : sans réglage, la phrase générale reste
   if (CONF.responsable) {
     const r = f.querySelector('.av-rgpd'), lien = r.querySelector('a');
-    r.textContent = CONF.responsable + ' garde votre adresse pour cela seulement, jusqu’à votre désinscription. Vous pouvez vous désinscrire en un clic dans chaque mail. Détails : ';
+    r.textContent = CONF.responsable + ' garde votre adresse pour cela seulement, jusqu’à votre désinscription. Vous pouvez vous désinscrire en un clic dans chaque mail. Nos mails comptent les clics sur leurs liens (via Brevo). Détails : ';
     lien.textContent = 'confidentialité'; r.append(lien, document.createTextNode('. Contact : '));
     const c = document.createElement('a'); c.href = 'mailto:' + CONTACT; c.textContent = CONTACT; r.append(c, document.createTextNode('.'));
     document.querySelectorAll('[data-rgpd-note]').forEach(x => { x.textContent = ''; });
