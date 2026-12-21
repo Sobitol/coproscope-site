@@ -14,8 +14,6 @@ REGLAGES = {
     "RESPONSABLE_PSEUDO": "Sobitol",
     "ADRESSE_CONTACT": "contact@coproscope.org",
     "DATE_RELEVE": "21/12/2026",
-    # Etat du suivi : passer a True SEULEMENT quand le suivi des clics est coupe chez Brevo ET verifie sur un vrai mail de vote.
-    "BREVO_SUIVI_COUPE": False,
     # Lignes conditionnelles : True seulement quand la chose est reellement en ligne.
     "CONNEXION_GOOGLE_GITHUB_ACTIVE": False,
     "DON_EN_LIGNE": False,
@@ -56,13 +54,12 @@ MENTIONS = f"""
 <p>Le code de CoproScope sera publié sous licence AGPL-3.0. Le nom et le logo ne sont pas couverts par la licence.</p>
 """
 
-if R["BREVO_SUIVI_COUPE"]:
-    PISTAGE = ("<p>Nos mails ne contiennent ni pixel d'ouverture ni lien de suivi des clics : nous ne savons pas si vous les ouvrez "
-               "ni sur quoi vous cliquez. Seuls les liens de désinscription et de confirmation sont actifs. "
-               "Le site n'utilise aucun cookie publicitaire. Le forum pose des cookies de connexion, nécessaires pour rester connecté.</p>")
-else:
-    PISTAGE = ("<p>Nos mails partent par Brevo, qui peut mesurer les clics sur leurs liens. Notre outil de lettre ne mesure ni les ouvertures ni les clics. "
-               "Le site n'utilise aucun cookie publicitaire. Le forum pose des cookies de connexion, nécessaires pour rester connecté.</p>")
+# Decision de Brice (21/12/2026) : il GARDE le suivi de Brevo. Releve du meme jour sur un vrai mail : liens reecrits par Brevo ET image d'ouverture presente.
+# Ne parler que de faits : pas de base legale ni de duree chiffree tant que le juridique ne les a pas ecrites. Si le pixel d'ouverture est coupe un jour, retirer le membre de phrase.
+PISTAGE = ("<p>Nos mails partent par Brevo. Brevo compte les clics sur leurs liens (ces liens passent par un domaine de Brevo avant d'arriver à destination) "
+           "et peut mesurer l'ouverture d'un mail grâce à une image invisible. Nous nous en servons pour savoir quelles informations vous intéressent. "
+           "Les mesures sont gardées par Brevo, selon sa propre politique de confidentialité. Pour ne plus être mesuré : désinscrivez-vous ou écrivez à "
+           + CONTACT + ". Le site n'utilise aucun cookie publicitaire. Le forum pose des cookies de connexion, nécessaires pour rester connecté.</p>")
 
 LIGNE_CONNEXION = ""
 if R["CONNEXION_GOOGLE_GITHUB_ACTIVE"]:
@@ -92,7 +89,7 @@ CONFIDENTIALITE = f"""
 <h2>Hors de l'Union européenne ?</h2>
 <p>Notre serveur est en Allemagne (centre de données IONOS, à Karlsruhe). Brevo (envoi des mails) est une société française ; ses prestataires éventuels hors de l'Union, comme ceux de GitHub, société américaine qui sert la page d'accueil, sont décrits dans leurs politiques de confidentialité. Nous ne pouvons pas affirmer qu'aucune donnée ne sorte de l'Union via ces prestataires.</p>
 
-<h2>Pistage</h2>
+<h2>Mesure des clics et des ouvertures</h2>
 {PISTAGE}
 
 <h2>Vos droits</h2>
