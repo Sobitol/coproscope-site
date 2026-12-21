@@ -13,6 +13,8 @@ const MAIL = /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/;
 const PAGE_DON = 'https://www.buymeacoffee.com/bthollet';
 const TEXTE_PARTAGE = 'Je soutiens CoproScope, un logiciel libre et gratuit pour reprendre la main sur notre copropriété : coproscope.org';
 const MEDIAS = ['Par e-mail', 'WhatsApp', 'LinkedIn', 'Facebook', 'Copier le lien'];
+// L'icône de chaque moyen de partage : la même que dans la rangée de partage du haut (commun.js)
+const MEDIA_RESEAU = { 'Par e-mail': 'email', WhatsApp: 'whatsapp', LinkedIn: 'linkedin', Facebook: 'facebook', 'Copier le lien': 'copier' };
 const AVEC_MAIL = ['mot', 'sortie', 'beta', 'forum', 'asso', 'contact'];
 const ENVIES = [
   { k: 'mot', t: 'Laisser un message à l’équipe', court: 'Message à l’équipe', d: 'Un avis, un encouragement, une attente : votre message arrive à l’équipe, il n’est jamais affiché publiquement.', mots: 'message equipe avis mot encouragement' },
@@ -67,7 +69,7 @@ function monter(f) {
       <div class="av-pan"><div class="tv-sh"><b>/</b><span>Mes envies</span><em>plusieurs choix possibles</em></div><ul role="listbox" aria-multiselectable="true"></ul>
         <div class="av-pied"><span class="av-compte-envies"></span><span class="av-go-z"><button type="button" class="btn p av-go">Continuer ↵</button><small class="av-ou">ou appuyez sur Entrée</small></span></div></div>
       <div class="av-box" hidden><ol class="av-steps"></ol><div class="av-q"><label class="av-ql"></label><div class="av-champ"></div><p class="av-astuce"></p></div>
-        <div class="av-nav"><button type="button" class="av-ret">Retour</button><span class="av-go-z"><small class="av-manque" aria-live="polite"></small><button type="button" class="btn p av-suiv">Continuer ↵</button><small class="av-ou">ou appuyez sur Entrée</small></span></div></div>
+        <div class="av-nav"><small class="av-manque" aria-live="polite"></small><button type="button" class="av-ret">Retour</button><span class="av-go-z"><button type="button" class="btn p av-suiv">Continuer ↵</button><small class="av-ou">ou appuyez sur Entrée</small></span></div></div>
     </div>
     <div class="av-side"><div class="tv-t">Les étapes</div><div class="av-taches"></div><p class="av-vide">Cochez une ou plusieurs envies : les étapes nécessaires s'affichent ici.</p></div></div>
     <p class="av-msg" role="status" hidden></p>
@@ -154,16 +156,40 @@ function monter(f) {
       $('.av-astuce', f).textContent = st.t === 'mdp' ? 'Le mot de passe reste masqué. Maquette : il n’est ni gardé, ni envoyé.' : st.libre ? 'Entrée pour passer' : 'Entrée pour continuer';
     }
     if (st.t === 'pastilles' || st.t === 'multi') {
-      const multi = st.t === 'multi', d = el('div', 'av-pills'); d.setAttribute('role', multi ? 'group' : 'radiogroup');
-      st.options.forEach((o, j) => {
-        const b = el('button', '', o); b.type = 'button'; b.setAttribute(multi ? 'aria-pressed' : 'aria-checked', multi ? !!rep[st.id]?.includes(o) : rep[st.id] === o); if (!multi) b.setAttribute('role', 'radio');
-        b.addEventListener('click', () => {
-          if (multi) { const v = new Set(rep[st.id] || []); v.has(o) ? v.delete(o) : v.add(o); rep[st.id] = [...v]; b.setAttribute('aria-pressed', v.has(o)); colonne(); }
-          else { rep[st.id] = o; colonne(); suivant(); }
-        });
-        d.append(b); if (j === 0) focus = b;
+      // Des lignes cochables, comme la liste des envies : une vraie case (carrée si plusieurs choix, ronde si un seul),
+      // l'icône du moyen de partage, flèches pour se déplacer, Espace pour cocher, Entrée pour continuer
+      const multi = st.t === 'multi', d = el('div', 'av-choix'); d.setAttribute('role', multi ? 'group' : 'radiogroup'); d.setAttribute('aria-label', st.lib);
+      const coche = o => multi ? !!rep[st.id]?.includes(o) : rep[st.id] === o;
+      const opts = st.options.map(o => {
+        const b = el('button', 'av-opt'); b.type = 'button'; b.setAttribute('role', multi ? 'checkbox' : 'radio'); b.setAttribute('aria-checked', coche(o));
+        b.append(el('span', 'case'));
+        const ic = window.CS?.icone?.(MEDIA_RESEAU[o]); if (ic) { const s = el('span', 'ic'); s.setAttribute('aria-hidden', 'true'); if (ic.svg) s.innerHTML = ic.svg; else s.textContent = ic.lettre; b.append(s); }
+        b.append(el('span', 'av-opt-l', o));
+        return b;
       });
-      champ.append(d); $('.av-astuce', f).textContent = multi ? 'Cochez un ou plusieurs moyens, puis Continuer' : 'Cliquez un choix';
+      const choisir = (o, avancer) => {
+        if (multi) { const v = new Set(rep[st.id] || []); v.has(o) ? v.delete(o) : v.add(o); rep[st.id] = st.options.filter(x => v.has(x)); }
+        else rep[st.id] = o;
+        opts.forEach((b, k) => b.setAttribute('aria-checked', coche(st.options[k])));
+        colonne(); majSuiv(); if (!multi && avancer) suivant();
+      };
+      const depart = Math.max(0, st.options.findIndex(coche));
+      opts.forEach((b, j) => {
+        const o = st.options[j]; b.tabIndex = j === depart ? 0 : -1;
+        b.addEventListener('click', ev => choisir(o, ev.detail > 0));
+        b.addEventListener('keydown', ev => {
+          const k = ev.key, n = opts.length;
+          if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(k)) {
+            ev.preventDefault();
+            const c = k === 'Home' ? 0 : k === 'End' ? n - 1 : (j + (k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1) + n) % n;
+            opts.forEach((x, m) => { x.tabIndex = m === c ? 0 : -1; }); opts[c].focus();
+          } else if (k === ' ') { ev.preventDefault(); choisir(o, false); }
+          else if (k === 'Enter') { ev.preventDefault(); ev.stopPropagation(); if (!multi && !coche(o)) choisir(o, false); suivant(); }
+        });
+        d.append(b);
+      });
+      focus = opts[depart];
+      champ.append(d); $('.av-astuce', f).textContent = multi ? 'Cochez un ou plusieurs moyens · Espace pour cocher · Entrée pour continuer' : 'Cliquez un choix · ou flèches, puis Entrée';
     }
     if (st.t === 'invites') {
       const d = el('div', 'av-invites'); const x = el('input'); x.id = id; x.type = 'text'; x.inputMode = 'email'; x.placeholder = 'ami@example.org, voisine@example.org';
@@ -186,7 +212,7 @@ function monter(f) {
       champ.append(u); $('.av-astuce', f).textContent = !CONF.liste && enregistrer() ? 'Entrée ou Valider. Les inscriptions ouvrent bientôt : rien ne sera enregistré pour l’instant.' : rep.mail && VERS_LA_LISTE.some(k => choisis.has(k)) ? 'Entrée ou Valider : votre adresse part vers la liste d’attente, un mail vous demandera de confirmer.' : 'Entrée ou Valider. Maquette : rien n’est envoyé.';
     }
     $('.av-suiv', f).textContent = st.t === 'fin' ? 'Valider ↵' : 'Continuer ↵';
-    $('.av-ret', f).textContent = i === 0 ? 'Modifier mes envies' : 'Retour';
+    $('.av-ret', f).textContent = i === 0 ? '← Mes envies' : '← Retour';
     focus?.focus(); colonne(); majSuiv();
   };
   const ajouter = v => v.split(/[,;\s]+/).filter(Boolean).forEach(m => { if (MAIL.test(m)) { if (!invites.includes(m)) invites.push(m); } else dire(`« ${m} » n'est pas une adresse complète.`, true); });

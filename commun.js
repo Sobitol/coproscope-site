@@ -115,5 +115,6 @@ window.CS = (() => {
     }).catch(() => {});
   });
 
-  return { service, MAIL, connecter, boutons, poser, lire, ecrire };
+  const icone = id => { const r = RESEAUX.find(x => x.id === id); return r ? { svg: r.icone, lettre: r.lettre } : null; };
+  return { service, MAIL, connecter, boutons, poser, lire, ecrire, icone };
 })();
