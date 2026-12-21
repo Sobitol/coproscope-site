@@ -33,7 +33,7 @@ MENTIONS = f"""
 
 <h2>Où est hébergé ce site</h2>
 <ul>
-<li><b>Page d'accueil</b> : GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, États-Unis, et GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Pays-Bas. Adresses lues sur la déclaration de confidentialité de GitHub le {R["DATE_RELEVE"]}. GitHub ne publie pas de numéro de téléphone. Contact : <a href="https://support.github.com/contact">formulaire de support de GitHub</a> ; délégué à la protection des données : dpo@github.com.</li>
+<li><b>Page d'accueil</b> : GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, États-Unis, et GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Pays-Bas. Adresses lues sur la déclaration de confidentialité de GitHub le {R["DATE_RELEVE"]}. À notre connaissance, GitHub ne publie pas de numéro de téléphone. Contact : <a href="https://support.github.com/contact">formulaire de support de GitHub</a> ; délégué à la protection des données : dpo@github.com.</li>
 <li><b>Liste d'attente, forum et service des votes</b> : IONOS SARL, 7 place de la Gare, BP 70109, 57200 Sarreguemines Cedex, RCS Sarreguemines 431 303 775, téléphone 0970 808 911 (lus sur les conditions générales de vente d'ionos.fr le {R["DATE_RELEVE"]}). Le serveur est en Allemagne, à Karlsruhe.</li>
 </ul>
 
@@ -79,7 +79,7 @@ CONFIDENTIALITE = f"""
 <tbody>
 <tr><td>Vous vous inscrivez à la liste d'attente, à la bêta, à la lettre ou à la liste « Association CoproScope »</td><td>Votre adresse mail, la liste choisie, la date de votre accord (nous ne gardons pas l'adresse technique de votre connexion à l'inscription)</td><td>Vous prévenir de l'ouverture de CoproScope et des nouveautés ; prouver que vous avez dit oui</td><td>Si vous ne confirmez pas votre inscription : effacement au bout de 14 jours. Passé ce délai sans confirmation, le lien ne fonctionne plus : il suffit de vous réinscrire. Ensuite, jusqu'à votre désinscription. Sans réponse de votre part, nous vous redemandons votre accord avant 3 ans ; sans réponse, nous effaçons votre adresse</td></tr>
 <tr><td>Vous votez ou proposez une idée</td><td>Une empreinte de votre adresse (pas l'adresse elle-même) liée à votre vote ; pour une idée proposée, votre adresse jusqu'à ce que l'idée soit acceptée ou refusée</td><td>Compter un vote par personne et par envie</td><td>Tant que le vote existe ; vous pouvez demander son retrait</td></tr>
-<tr><td>Vous ouvrez un compte sur le forum</td><td>Adresse mail, pseudo, mot de passe (gardé brouillé), messages, adresse technique de connexion</td><td>Faire fonctionner le forum et le protéger</td><td>Tant que le compte existe ; un compte jamais activé est supprimé après 14 jours ; un message que vous retirez vous-même est effacé après 24 heures ; l'adresse technique de connexion est gardée tant que le compte existe ; un message masqué depuis plus de 30 jours est effacé automatiquement. Pour faire effacer un de vos messages : retirez-le vous-même (il est effacé après 24 heures) ou écrivez à {CONTACT}</td></tr>
+<tr><td>Vous ouvrez un compte sur le forum</td><td>Adresse mail, pseudo, mot de passe (gardé brouillé), messages, adresse technique de connexion</td><td>Faire fonctionner le forum et le protéger</td><td>Tant que le compte existe ; un compte jamais activé est supprimé après 14 jours ; l'adresse technique de connexion est gardée tant que le compte existe ; un message masqué depuis plus de 30 jours est effacé automatiquement. Pour faire effacer un de vos messages : retirez-le vous-même (il est effacé après 24 heures) ou écrivez à {CONTACT}</td></tr>
 {LIGNE_CONNEXION}<tr><td>Vous visitez le site</td><td>Notre serveur ne garde pas de journal d'accès aux pages ; il garde seulement des messages de fonctionnement, sans donnée nominative attendue, plafonnés en taille. La page d'accueil est servie par GitHub, qui applique sa propre politique</td><td>La sécurité et le dépannage</td><td>Messages de fonctionnement : jusqu'à rotation (les fichiers sont remplacés quand ils atteignent leur taille maximale, 30 Mo par service)</td></tr>
 </tbody></table></div>
 
@@ -111,7 +111,7 @@ modele = open(os.path.join(RACINE, "rejoindre.html"), encoding="utf-8").read().r
 symbole = re.search(r'<svg width="0" height="0".*?</svg>', modele, re.S).group(0)
 nav = re.search(r'<nav class="top">.*?</nav>', modele, re.S).group(0).replace(' aria-current="page"', "")
 pied = re.search(r"<footer>.*?</footer>", modele, re.S).group(0)
-pied = pied.replace("</div>\n</footer>", '    <a href="mentions-legales.html">Mentions légales</a>\n    <a href="confidentialite.html">Confidentialité</a>\n  </div>\n</footer>')
+pied = pied.replace('<a href="#" data-av="newsletter">', '<a href="rejoindre.html">')  # pas de formulaire sur ces pages : on renvoie vers la page d'inscription
 
 for fichier, titre, description, corps in PAGES:
     page = f"""<!DOCTYPE html>
