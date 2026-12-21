@@ -1,7 +1,7 @@
-/* Le lecteur de pièces (Documents), d'après la maquette validée GOU-2 : tiroir, sommaire, onglets, cadres numérotés */
-#documents .app-main{position:relative}
-#documents .app-main.lit{min-height:640px}
-.lec{position:absolute;top:0;right:0;bottom:0;width:min(640px,74%);z-index:5;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--pl);box-shadow:-24px 0 40px -28px rgba(0,20,30,.55);animation:lecEntre .3s ease-out}
+/* Le lecteur de pièces, d'après la maquette validée GOU-2 : tiroir, sommaire, onglets, cadres numérotés, pointage */
+.app-main.avec-lecteur{position:relative}
+.app-main.avec-lecteur.lit{min-height:640px}
+.lec{position:absolute;top:0;right:0;bottom:0;width:min(640px,74%);z-index:40;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--pl);box-shadow:-24px 0 40px -28px rgba(0,20,30,.55);animation:lecEntre .3s ease-out}
 .lec[hidden]{display:none}
 @keyframes lecEntre{from{transform:translateX(24px);opacity:0}}
 .lec-t{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-bottom:1px solid var(--pl)}
@@ -51,7 +51,32 @@
 /* Téléphone : le lecteur prend toute la largeur du cadre */
 @media(max-width:760px){
   .lec{width:100%}
-  #documents .app-main.lit{min-height:720px}
+  .app-main.avec-lecteur.lit{min-height:720px}
   .lec-page{padding:12px 12px 16px 30px;font-size:14px}
   .lec-aller small{display:none}
 }
+
+/* Le pointage (GOU-2, « Pointer un passage ») : bandeau, curseur en croix, cadre tracé, barre du nouveau passage */
+.lec-band{background:#16212b;color:#fff;font-size:13px;font-weight:600;padding:8px 14px}
+.lec-band[hidden],.lec-pt[hidden]{display:none}
+.lec-page.pointage{cursor:crosshair;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.lec-cadre.libre{position:absolute;margin:0;padding:0;background:color-mix(in srgb,var(--pa) 12%,transparent);pointer-events:none}
+.lec-cadre.libre>.lec-n{left:-28px;top:-2px}
+.lec-cadre.brouillon{border-style:dashed;border-color:var(--pb);background:color-mix(in srgb,var(--pb) 10%,transparent)}
+.lec-pt{display:grid;gap:6px;padding:10px 14px;border-top:2px solid var(--pt);background:#fff}
+.lec-pt-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--pm)}
+.lec-pt-l b{color:var(--pt);font-size:14px}
+.lec-pt select{font:inherit;font-size:13px;min-height:32px;border:1px solid var(--pl);border-radius:6px;padding:0 6px}
+.lec-pt-txt{font-size:13px;font-style:italic;color:#6b5a1e;background:#fffbea;border-left:3px solid #e0b100;padding:6px 8px;border-radius:4px}
+.lec-pt-b{display:flex;gap:8px;flex-wrap:wrap}
+.lec-pt-b button{font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 12px;border-radius:7px;cursor:pointer}
+.lec-garder{background:var(--pa);color:#fff;border:1px solid var(--pa)}
+.lec-garder:disabled{opacity:.45;cursor:not-allowed}
+.lec-annuler{background:#fff;color:var(--pt);border:1px solid var(--pl);margin-left:auto}
+/* Les gestes qui ouvrent le lecteur, dans Décisions et Comptes */
+.lec-voir{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font:700 12px/1 "Segoe UI",system-ui,sans-serif;color:var(--pa);background:#e6f2ef;border:0;border-radius:999px;padding:5px 10px;cursor:pointer;min-height:26px}
+.lec-voir::before{content:'▤'}
+.lec-voir:hover{background:#d3ebe5}
+.lec-piece{display:inline-block;margin-left:6px;font:700 12px/1 "Segoe UI",system-ui,sans-serif;border-radius:999px;padding:5px 9px;cursor:pointer;border:1px solid var(--pa);background:#e6f2ef;color:var(--pa);min-height:26px}
+.lec-piece.a-pointer{border-color:#b77a00;background:#fff6dc;color:#7a5200}
+.lec-piece.pointe{border-color:var(--pa);background:var(--pa);color:#fff}

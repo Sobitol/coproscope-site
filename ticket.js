@@ -17,8 +17,8 @@ const SIGNES = {
 const TUILES = [['/', 'Commandes'], ['€', 'Dépense'], ['+', 'Boucle'], ['!', 'Urgent'], ['@', 'Personne']];
 const DEMO = [['tape', '/nouv'], ['prend', 'Nouveau ticket'], ['tape', "L'interphone du €batB"], ['prend', 'Bâtiment B'], ['tape', ' est en panne. /prév'], ['prend', 'Prévenir'],
   ['tape', ' +batB'], ['parcourt', 2], ['prend', 'Copropriétaires et résidents du bâtiment B'], ['tape', ' /demander'], ['prend', 'Demander au syndic'],
-  ['tape', ' de faire les !trav'], ['prend', 'Travaux urgents'], ['tape', ' avec @dup'], ['prend', 'Entreprise Dupont (exemple)'], ['pause', 3600],
-  ['termine'], ['pause', 5500], ['scene', 'ticket'], ['pause', 9500], ['scene', 'comptes'], ['pause', 9500], ['fin', 6000]];
+  ['tape', ' de faire les !trav'], ['prend', 'Travaux urgents'], ['tape', ' avec @dup'], ['prend', 'Entreprise Dupont (exemple)'], ['pause', 600],
+  ['termine'], ['pause', 1300], ['scene', 'ticket'], ['pause', 2200], ['scene', 'comptes'], ['pause', 2200], ['fin', 900]];
 const sousSuite = (q, t) => { let i = 0; for (const c of plat(t)) if (c === q[i]) i++; return i === q.length; };
 
 function monter(hote) {
@@ -120,28 +120,18 @@ function monter(hote) {
   };
 
   // La démonstration : elle tape avec les mêmes gestes qu'une personne
-  let survol = false;
-  const att = (ms, mon) => new Promise(r => {
-    let reste = ms;
-    const t = setInterval(() => {
-      if (mon !== jeton) { clearInterval(t); return r(false); }
-      if (!survol) reste -= 100;
-      if (reste <= 0) { clearInterval(t); r(true); }
-    }, 100);
-  });
-  hote.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && demo) { survol = true; hote.classList.add('lecture'); } });
-  hote.addEventListener('pointerleave', () => { survol = false; hote.classList.remove('lecture'); });
+  const att = (ms, mon) => new Promise(r => setTimeout(() => r(mon === jeton), ms));
   const vider = () => { jetons = []; inp.value = ''; vus = new Set(); envoye = false; ok.classList.remove('fait'); ok.textContent = 'Terminé'; envoi.textContent = ''; montrer(null); dessinerLigne(); proposer(); marge(); };
   async function jouer() {
     const mon = ++jeton; demo = true; rel.hidden = true; hote.classList.add('demo');
     while (mon === jeton) {
       vider(); etat.textContent = 'Démonstration · cliquez dans la barre pour essayer vous-même';
-      if (!await att(1800, mon)) return;
+      if (!await att(600, mon)) return;
       for (const [quoi, x] of DEMO) {
-        if (quoi === 'tape') for (const ch of x) { inp.value += ch; proposer(); marge(); if (!await att(ch === ' ' ? 300 : 200, mon)) return; }
-        if (quoi === 'parcourt') for (let k = 1; k <= x; k++) { if (!await att(1700, mon)) return; on = k; proposer(); }
-        if (quoi === 'prend') { if (!await att(2200, mon)) return; prendre(x); if (!await att(2200, mon)) return; }
-        if (quoi === 'termine') { ok.classList.add('appui'); if (!await att(1100, mon)) return; ok.classList.remove('appui'); terminer(); etat.textContent = 'Terminé : les mails partent'; }
+        if (quoi === 'tape') for (const ch of x) { inp.value += ch; proposer(); marge(); if (!await att(ch === ' ' ? 65 : 48, mon)) return; }
+        if (quoi === 'parcourt') for (let k = 1; k <= x; k++) { if (!await att(450, mon)) return; on = k; proposer(); }
+        if (quoi === 'prend') { if (!await att(450, mon)) return; prendre(x); if (!await att(280, mon)) return; }
+        if (quoi === 'termine') { ok.classList.add('appui'); if (!await att(500, mon)) return; ok.classList.remove('appui'); terminer(); etat.textContent = 'Terminé : les mails partent'; }
         if (quoi === 'scene') montrer(x);
         if (quoi === 'pause') if (!await att(x, mon)) return;
         if (quoi === 'fin') { etat.textContent = 'Fin de la démonstration · elle recommence dans quelques secondes'; if (!await att(x, mon)) return; }
@@ -150,7 +140,7 @@ function monter(hote) {
   }
   const prendreLaMain = () => {
     if (!demo) return; demo = false; jeton++; hote.classList.remove('demo');
-    survol = false; hote.classList.remove('lecture'); vider(); etat.textContent = 'À vous : écrivez, et tapez / € + ! @ pour les suggestions'; rel.hidden = false;
+    vider(); etat.textContent = 'À vous : écrivez, et tapez / € + ! @ pour les suggestions'; rel.hidden = false;
   };
 
   hote.addEventListener('pointerdown', e => { if (e.isTrusted && !e.target.closest('.tc-rel')) prendreLaMain(); });
@@ -169,7 +159,7 @@ function monter(hote) {
   $('.tc-bar', hote).addEventListener('click', () => inp.focus());
   rel.addEventListener('click', jouer);
   vider();
-  const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); jouer(); } }, { threshold: .3 }); o.observe(hote);
+  const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); jouer(); } }, { threshold: .12 }); o.observe(hote);
 }
 $$('[data-ticket]').forEach(monter);
 }

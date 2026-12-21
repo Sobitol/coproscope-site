@@ -159,3 +159,40 @@ kbd{font:600 11px Consolas,ui-monospace,monospace;border:1px solid #c9d3da;borde
 .pal-in.invite input{caret-color:var(--pb)}
 .pal-tag{flex:none;font-size:12px;font-weight:700;color:#fff;background:var(--pb);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .pal-tag::before{content:'⌨ '}
+
+/* L'annuaire de la vie courante (d'après COP-11b) : contacts clés, gestes d'appel et d'écriture, deux vues */
+.vues{display:inline-flex;margin-left:auto;border:1px solid var(--pl);border-radius:8px;overflow:hidden}
+.vues button{font:inherit;font-size:13px;font-weight:600;border:0;background:#fff;color:var(--pm);padding:0 10px;min-height:32px;cursor:pointer}
+.vues button[aria-pressed=true]{background:var(--nuit);color:#fff}
+#annuaire.an{grid-template-columns:minmax(0,1fr) 250px}
+.an-g{display:grid;gap:10px;min-width:0;align-content:start}
+.cles{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cles-t{font-size:12px;font-weight:700;color:var(--pm);margin-right:2px}
+.cle{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--pl);border-radius:999px;padding:2px 3px 2px 10px;font-size:13px;white-space:nowrap}
+.cle b{font-size:12px;color:var(--pa)}
+.geste{display:inline-flex;align-items:center;gap:4px;min-height:30px;min-width:30px;justify-content:center;padding:0 8px;border-radius:999px;border:1px solid var(--pl);background:#fff;color:var(--pb);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.geste:hover{background:#eaf1ff;border-color:var(--pb)}
+.geste:focus-visible{outline:2px solid var(--pb);outline-offset:1px}
+.an-t td{vertical-align:top}
+.an-t td b{display:block}
+.an-t .pill{margin-top:3px}
+.an-t small{display:block;color:var(--pm);font-size:12px}
+.an-t .joindre{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+.an-t .urg span{display:block;font-size:13px;margin-bottom:3px}
+.an-t .manque,.fiche .manque{color:#9a6400}
+.an.simple .urg{display:none}
+.verrou{font-size:14px;cursor:help}
+#annuaire .fiche{display:block}
+.fiche .pill{display:inline-block;margin-bottom:4px}
+.fiche .gestes{display:flex;gap:8px;margin-top:10px}
+.fiche .gestes .geste{flex:1;min-height:40px;font-size:14px;border-color:var(--pb)}
+.fiche .gestes .geste.tel{background:var(--pb);color:#fff}
+.fiche .coord{font-size:12px;color:var(--pm);margin-top:6px;overflow-wrap:anywhere}
+.fiche .urgence{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fff6dc;border:1px solid #f0d58a;border-radius:8px;padding:6px 8px;font-size:13px}
+@media(max-width:760px){
+  #annuaire.an{grid-template-columns:minmax(0,1fr)}
+  #annuaire .fiche{order:-1}
+  .vues{margin-left:0}
+}
+.an-t{min-width:560px}
+.an-t .pill{white-space:nowrap}

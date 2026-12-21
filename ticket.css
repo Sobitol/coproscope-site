@@ -71,5 +71,3 @@
 .ts-neuf td:first-child{color:var(--pt) !important;box-shadow:inset 3px 0 0 var(--org)}
 .ts-note{font-size:13px;color:var(--pm);margin:10px 0 0}
 @media(max-width:700px){.ts-fiche,.ts-depots{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-/* En pause tant que la souris est posée sur la démonstration, pour lire */
-.lecture .tc-etat::after{content:' · en pause pendant que vous lisez';opacity:.8}

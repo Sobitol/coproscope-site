@@ -200,33 +200,101 @@ if (ex) {
   dessiner();
 }
 
-// ---------- 7. Les copropriétaires (annuaire) ----------
-const COPROS = [
-  ['B14', 'Copropriétaire 12', 'B', 312, 'Conseil syndical', 1], ['A02', 'Copropriétaire 3', 'A', 254, '', 0],
-  ['B21', 'Copropriétaire 18', 'B', 298, '', 2], ['C05', 'Copropriétaire 7', 'C', 187, 'Conseil syndical', 0],
-  ['A11', 'Copropriétaire 9', 'A', 341, '', 0], ['C12', 'Copropriétaire 22', 'C', 205, 'Présidente du conseil', 1]
-];
+// ---------- 7. Les copropriétaires : l'annuaire de la vie courante (d'après COP-11b, validée le 18/12) ----------
+// Ce qui sert vraiment : qui est qui (rôle), où (lot, bâtiment, étage, qui y habite), et comment le joindre d'un geste
+// (☎ appelle, ✉ écrit), avec le contact d'urgence de chaque lot. Les « Contacts clés » en tête : le conseil syndical
+// (chaque membre choisit ce qu'il publie), le syndic, et ceux que le conseil saisit (gardien, plombier).
+// Deux vues, comme la bascule validée : « Conseil syndical » et « Simple copropriétaire » ; la vue simple retire les
+// coordonnées des autres, l'occupation et les contacts d'urgence, et la modification des fiches.
+// Les données sont celles de la copropriété fictive (noms par numéro, numéros en 06 00 00 …, adresses @example.org).
+const COPRO_FICTIVE = {
+  parties: { A: 'bâtiment A', B: 'bâtiment B', C: 'bâtiment C' },
+  personnes: [
+    { nom: 'Copropriétaire 22', role: 'Présidente du conseil', publie: true, tel: '06 00 00 00 22', mail: 'copro22@example.org', lots: [['C12', 'C', '3e', 'habite']], urgence: ['Contact 22 (son fils)', '06 00 00 01 22'] },
+    { nom: 'Copropriétaire 12', role: 'Conseil syndical', publie: true, tel: '06 00 00 00 12', mail: 'copro12@example.org', lots: [['B14', 'B', '3e', 'habite']], urgence: ['Contact 12 (sa fille)', '06 00 00 01 12'] },
+    { nom: 'Copropriétaire 7', role: 'Conseil syndical', publie: false, tel: '06 00 00 00 07', mail: 'copro7@example.org', lots: [['C05', 'C', '1er', 'habite']], urgence: ['Voisin du lot C06 (a les clés)', '06 00 00 01 07'] },
+    { nom: 'Copropriétaire 3', role: '', tel: '06 00 00 00 03', mail: 'copro3@example.org', lots: [['A02', 'A', 'RDC', 'loué à Occupant 31']], urgence: ['Occupant 31 (locataire)', '06 00 00 03 31'] },
+    { nom: 'Copropriétaire 18', role: '', tel: '06 00 00 00 18', mail: 'copro18@example.org', lots: [['B21', 'B', '4e', 'habite']], urgence: null },
+    { nom: 'Copropriétaire 9', role: '', tel: '06 00 00 00 09', mail: 'copro9@example.org', lots: [['A11', 'A', '2e', 'habite'], ['P07', 'A', 'parking', '']], urgence: ['Contact 9 (sa sœur)', '06 00 00 01 09'] }
+  ],
+  cles: [
+    { qui: 'Gardien', nom: 'Gardien (exemple)', tel: '06 00 00 09 01', ou: 'loge du bâtiment A' },
+    { qui: 'Syndic', nom: 'Cabinet Exemple', tel: '01 00 00 00 50', mail: 'syndic@example.org' },
+    { qui: 'Plombier, urgences', nom: 'Exemple Plomberie', tel: '06 00 00 09 02' }
+  ]
+};
 const an = $('#annuaire');
 if (an) {
-  const tbA = $('tbody', an), fiche = $('#fiche'); let sel = 0;
+  const D = COPRO_FICTIVE, fiche = $('#fiche');
+  let sel = 0, simple = false;
+  const telHref = t => 'tel:+33' + t.replace(/\s/g, '').slice(1);
+  const geste = (type, valeur, qui) => {
+    const a = el('a', 'geste ' + type, type === 'tel' ? '☎ ' + valeur : '✉');
+    a.href = type === 'tel' ? telHref(valeur) : 'mailto:' + valeur;
+    a.setAttribute('aria-label', (type === 'tel' ? 'Appeler ' : 'Écrire à ') + qui + (type === 'mail' ? ' (' + valeur + ')' : ''));
+    if (type === 'mail') a.title = valeur;
+    a.addEventListener('click', e => e.stopPropagation());
+    return a;
+  };
+  const verrou = () => { const s = el('span', 'verrou', '🔒'); s.title = 'Réservé au conseil syndical'; s.setAttribute('aria-label', 'Réservé au conseil syndical'); return s; };
+  const lieu = ([lot, p, etage]) => `${lot} · ${D.parties[p]}, ${etage}`;
+  const visible = x => !simple || x.publie;
+
+  // La bascule des deux vues, dans la bande du haut du cadre
+  const top = an.closest('.app-main').querySelector('.app-top');
+  const bascule = el('div', 'vues'); bascule.setAttribute('role', 'group'); bascule.setAttribute('aria-label', 'Vue');
+  const vues = ['Conseil syndical', 'Simple copropriétaire'].map((l, i) => { const b = el('button', '', l); b.type = 'button'; b.addEventListener('click', () => { simple = i === 1; dessiner(); }); bascule.append(b); return b; });
+  top.append(bascule);
+
+  an.textContent = '';
+  const gauche = el('div', 'an-g'), cles = el('div', 'cles'), defile = el('div', 'scroll'), table = el('table', 'acc an-t');
+  table.innerHTML = '<thead><tr><th>Copropriétaire</th><th>Lot</th><th>Joindre</th><th class="urg">Contact d’urgence</th></tr></thead><tbody></tbody>';
+  defile.append(table); gauche.append(cles, defile);
+  const fi = fiche || el('div', 'fiche'); fi.id = 'fiche'; an.append(gauche, fi);
+  const tb = $('tbody', table);
+
   const dessiner = () => {
-    tbA.textContent = '';
-    COPROS.forEach(([lot, nom, bat, tant, role, tk], i) => {
-      const tr = el('tr', i === sel ? 'on' : ''); tr.tabIndex = 0;
-      const tdr = el('td'); if (role) tdr.append(el('span', 'pill', role));
-      tr.append(el('td', '', lot), el('td', '', nom), el('td', '', bat), el('td', 'n', tant), tdr, el('td', 'n', tk || '·'));
-      const choisir = () => { sel = i; dessiner(); };
-      tr.addEventListener('click', choisir); tr.addEventListener('keydown', e => { if (e.key === 'Enter') choisir(); });
-      tbA.append(tr);
+    vues.forEach((b, i) => b.setAttribute('aria-pressed', (i === 1) === simple));
+    an.classList.toggle('simple', simple);
+    // Les contacts clés : visibles de tous
+    cles.textContent = ''; cles.append(el('span', 'cles-t', '📇 Contacts clés'));
+    [...D.personnes.filter(x => x.publie).map(x => ({ qui: x.role, nom: x.nom, tel: x.tel, mail: x.mail })), ...D.cles].forEach(c => {
+      // Compact : le rôle et deux icônes ; le nom, le lieu et le numéro au survol (et lus par les lecteurs d'écran)
+      const d = el('span', 'cle'), qui = c.nom + (c.ou ? ', ' + c.ou : ''); d.title = `${c.qui} : ${qui} · ${c.tel}`;
+      const t = geste('tel', c.tel, `${c.qui} (${qui})`); t.textContent = '☎'; t.title = d.title;
+      d.append(el('b', '', c.qui), t);
+      if (c.mail) d.append(geste('mail', c.mail, `${c.qui} (${qui})`));
+      cles.append(d);
     });
-    const [lot, nom, bat, tant, role, tk] = COPROS[sel];
-    fiche.textContent = '';
-    fiche.append(el('b', '', nom), el('small', '', 'LOT'), el('div', '', `${lot}, bâtiment ${bat}, ${tant} / 10 000`));
-    fiche.append(el('small', '', 'RÔLE'), el('div', '', role || 'Copropriétaire'), el('small', '', 'TICKETS OUVERTS'), el('div', '', tk ? `${tk} en cours` : 'aucun'));
-    fiche.append(el('small', '', 'DOCUMENTS'), el('div', '', "titre de propriété, appels de fonds 2026"));
-    const mod = el('button', 'fiche-mod', 'Modifier'); mod.type = 'button';
-    mod.addEventListener('click', () => { const ed = mod.textContent === 'Modifier'; $$('#fiche > div').slice(0, 2).forEach(d => { d.contentEditable = ed; d.classList.toggle('edit', ed); }); mod.textContent = ed ? 'Enregistrer' : 'Modifier'; if (ed) $('#fiche > div')?.focus(); });
-    fiche.append(mod);
+    // La liste
+    tb.textContent = '';
+    D.personnes.forEach((x, i) => {
+      const tr = el('tr', i === sel ? 'on' : ''); tr.tabIndex = 0;
+      const t1 = el('td'); t1.append(el('b', '', x.nom)); if (x.role) t1.append(el('span', 'pill', x.role));
+      const t2 = el('td'); x.lots.forEach(l => { t2.append(el('div', '', lieu(l))); if (l[3] && !simple) t2.append(el('small', '', l[3])); });
+      const t3 = el('td'), j = el('div', 'joindre'); t3.append(j); if (visible(x)) j.append(geste('tel', x.tel, x.nom), geste('mail', x.mail, x.nom)); else j.append(verrou());
+      const t4 = el('td', 'urg'); if (simple) { /* la vue simple n'écrit pas les contacts d'urgence */ } else if (x.urgence) t4.append(el('span', '', x.urgence[0]), geste('tel', x.urgence[1], x.urgence[0])); else t4.append(el('small', 'manque', 'aucun'));
+      tr.append(t1, t2, t3, t4);
+      const choisir = () => { sel = i; dessiner(); };
+      tr.addEventListener('click', choisir); tr.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === tr) choisir(); });
+      tb.append(tr);
+    });
+    // La fiche : l'essentiel en haut, les gestes en gros
+    const x = D.personnes[sel]; fi.textContent = '';
+    fi.append(el('b', '', x.nom)); if (x.role) fi.append(el('span', 'pill', x.role));
+    fi.append(el('small', '', 'LOT')); x.lots.forEach(l => fi.append(el('div', 'champ', lieu(l) + (l[3] && !simple ? ' · ' + l[3] : ''))));
+    if (visible(x)) {
+      const g = el('div', 'gestes'); const t = geste('tel', x.tel, x.nom); t.textContent = '☎ Appeler'; const m = geste('mail', x.mail, x.nom); m.textContent = '✉ Écrire';
+      g.append(t, m); fi.append(g, el('div', 'champ coord', x.tel + ' · ' + x.mail));
+    } else { const v = el('div', 'champ'); v.append(verrou(), ' coordonnées réservées au conseil syndical'); fi.append(v); }
+    if (!simple) {
+      fi.append(el('small', '', 'CONTACT D’URGENCE'));
+      if (x.urgence) { const u = el('div', 'urgence'); u.append(el('span', '', x.urgence[0])); const a = geste('tel', x.urgence[1], x.urgence[0]); a.textContent = '☎ Appeler'; u.append(a); fi.append(u); }
+      else fi.append(el('div', 'champ manque', 'aucun contact d’urgence'));
+      const mod = el('button', 'fiche-mod', 'Modifier'); mod.type = 'button';
+      mod.addEventListener('click', () => { const ed = mod.textContent === 'Modifier'; $$('.champ', fi).forEach(d => { d.contentEditable = ed; d.classList.toggle('edit', ed); }); mod.textContent = ed ? 'Enregistrer' : 'Modifier'; if (ed) $('.champ', fi)?.focus(); });
+      fi.append(mod);
+    }
   };
   dessiner();
 }
