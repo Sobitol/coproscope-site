@@ -40,14 +40,21 @@ window.CS = (() => {
     });
   }
   // Les deux boutons, à poser sous un champ d'adresse. quand(identite) reçoit l'adresse vérifiée ; dire(texte) affiche un message.
+  // Seuls les fournisseurs réellement branchés côté service apparaissent ; aucun s'il n'y en a pas (pas de bouton mort).
   function boutons(quand, dire) {
-    const d = el('div', 'cx'); d.append(el('span', 'cx-ou', 'ou continuer avec'));
-    for (const [cle, f] of Object.entries(FOURNISSEURS)) {
-      const b = el('button', 'cx-b'); b.type = 'button'; b.innerHTML = f.icone; b.append(el('span', '', f.nom));
-      if (!service) { b.disabled = true; b.title = RAISONS.bientot; b.append(el('small', '', 'bientôt')); }
-      b.addEventListener('click', () => connecter(cle).then(quand).catch(e => dire?.(RAISONS[e.message] || RAISONS.refus)));
-      d.append(b);
-    }
+    const d = el('div', 'cx'); d.hidden = true;
+    if (!service) return d;
+    lire('/auth/fournisseurs').then(dispo => {
+      const cles = Object.keys(FOURNISSEURS).filter(c => dispo?.[c] === true);
+      if (!cles.length) return;
+      d.append(el('span', 'cx-ou', 'ou continuer avec'));
+      for (const cle of cles) {
+        const f = FOURNISSEURS[cle], b = el('button', 'cx-b'); b.type = 'button'; b.innerHTML = f.icone; b.append(el('span', '', f.nom));
+        b.addEventListener('click', () => connecter(cle).then(quand).catch(e => dire?.(RAISONS[e.message] || RAISONS.refus)));
+        d.append(b);
+      }
+      d.hidden = false;
+    }).catch(() => {});
     return d;
   }
   // Pose une adresse vérifiée dans un champ : lecture seule, avec la mention du fournisseur
@@ -116,5 +123,7 @@ window.CS = (() => {
   });
 
   const icone = id => { const r = RESEAUX.find(x => x.id === id); return r ? { svg: r.icone, lettre: r.lettre } : null; };
-  return { service, MAIL, connecter, boutons, poser, lire, ecrire, icone };
+  // Comme ecrire, mais rend la réponse JSON ; l'erreur porte le code HTTP dans son message
+  const envoyer = (chemin, corps) => service ? fetch(service + chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }).then(r => r.ok ? r.json() : Promise.reject(new Error(String(r.status)))) : Promise.reject(new Error('bientot'));
+  return { service, MAIL, connecter, boutons, poser, lire, ecrire, envoyer, icone };
 })();
