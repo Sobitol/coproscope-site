@@ -10,6 +10,9 @@ window.COPROSCOPE = {
   service: 'https://api.coproscope.org',
   // Le forum d'entraide (prévu : https://forum.coproscope.org). Vide tant qu'il n'est pas en ligne : bouton « bientôt ».
   forum: 'https://forum.coproscope.org',
-  // La page sur les données personnelles (brouillon, texte final à venir)
-  confidentialite: 'https://github.com/bthollet/coproscope-org/blob/main/docs/donnees-personnelles.md'
+  // Les pages légales du site et le responsable (un réglage : le texte des pages et des formulaires le lit ici)
+  confidentialite: 'https://coproscope.org/confidentialite.html',
+  mentions: 'https://coproscope.org/mentions-legales.html',
+  responsable: 'Sobitol',
+  contact: 'contact@coproscope.org'
 };
