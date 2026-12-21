@@ -17,7 +17,7 @@ $$('.app-side[data-on]').forEach(a => {
 
 // ---------- 2. La recherche (REC-5) : barre flottante, volet qui suit la surbrillance ----------
 const TYPES = { Ticket: '#1d5fd8', Contrat: '#2e7d4f', Devis: '#b5651d', 'Procès-verbal': '#3b4a5a', Facture: '#6750a4', Lot: '#7b3fd1', Résolution: '#0e7490', Règlement: '#9a2d24' };
-const ACTIONS = { Ticket: ['Relancer le syndic', 'Ajouter une note', 'Mettre quelqu’un dans la boucle'], Résolution: ['Voir la chaîne de preuve', 'Demander une pièce au syndic'], Règlement: ['Citer dans une demande', 'Voir les modificatifs'], Lot: ['Ouvrir le dossier du copropriétaire', 'Créer un ticket sur ce lot'], Facture: ['Rapprocher de sa décision', 'Demander une pièce au syndic'], Devis: ['Inscrire à l’assemblée', 'Comparer'], Contrat: ['Voir les échéances', 'Créer un ticket'], 'Procès-verbal': ['Voir les résolutions', 'Exporter'] };
+const ACTIONS = { Ticket: ['Relancer le syndic', 'Ajouter une note', 'Mettre quelqu’un dans la boucle'], Résolution: ['Voir la décision, la dépense et ses pièces', 'Demander une pièce au syndic'], Règlement: ['Citer dans une demande', 'Voir les modificatifs'], Lot: ['Ouvrir le dossier du copropriétaire', 'Créer un ticket sur ce lot'], Facture: ['Rapprocher de sa décision', 'Demander une pièce au syndic'], Devis: ['Inscrire à l’assemblée', 'Comparer'], Contrat: ['Voir les échéances', 'Créer un ticket'], 'Procès-verbal': ['Voir les résolutions', 'Exporter'] };
 const PIECES = [
   ['Ticket', "Ascenseur B en panne, cabine bloquée au 3e", 'ouvert', '03/03/2026', [['État', 'ouvert depuis le 03/03/2026'], ['Lieu', 'bâtiment B'], ['Qui répare', 'ASCENSEURS DURAND (fictif)'], ['Attendu', "rapport d'intervention"]]],
   ['Contrat', "Ascenseur B, contrat d'entretien", 'en cours', '01/01/2024', [['Échéance', '31/12/2026'], ['Prestataire', 'ASCENSEURS DURAND (fictif)'], ['Lié à', '2 tickets, 4 factures']]],
@@ -217,6 +217,14 @@ if (tkT) TICKETS.forEach(([n, t, sorte, urg, qui, depuis, k]) => {
   const tr = el('tr'), tdu = el('td'); tdu.append(el('span', 'pill' + (k === 'u' ? ' r' : k === 'w' ? ' w' : ''), urg));
   tr.append(el('td', '', n), el('td', '', t), el('td', '', sorte), tdu, el('td', '', qui), el('td', 'n', depuis)); tkT.append(tr);
 });
+
+// ---------- La rangée de partage : « Copier le lien » (les autres boutons sont de simples liens de partage) ----------
+$$('[data-copier]').forEach(b => b.addEventListener('click', async () => {
+  const ok = b.closest('.partage')?.querySelector('.pt-ok');
+  try { await navigator.clipboard.writeText(b.dataset.copier); if (ok) ok.textContent = 'Lien copié'; }
+  catch { if (ok) ok.textContent = b.dataset.copier; }
+  setTimeout(() => { if (ok) ok.textContent = ''; }, 2500);
+}));
 
 // ---------- 8. Le repère de lecture près de l'ascenseur ----------
 const parties = $$('[data-rail]');

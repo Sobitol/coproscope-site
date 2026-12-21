@@ -15,7 +15,7 @@ const TEXTE_PARTAGE = 'Je soutiens CoproScope, un logiciel libre et gratuit pour
 const MEDIAS = ['Par e-mail', 'WhatsApp', 'LinkedIn', 'Facebook', 'Copier le lien'];
 const AVEC_MAIL = ['mot', 'sortie', 'beta', 'forum', 'asso', 'contact'];
 const ENVIES = [
-  { k: 'mot', t: 'Laisser un mot sur la page de CoproScope', court: 'Mot sur la page', d: 'Votre mot s’affiche sur le mur de cette page, après confirmation de votre adresse.', mots: 'mur message avis' },
+  { k: 'mot', t: 'Laisser un message à l’équipe', court: 'Message à l’équipe', d: 'Un avis, un encouragement, une attente : votre message arrive à l’équipe, il n’est jamais affiché publiquement.', mots: 'message equipe avis mot encouragement' },
   { k: 'partager', t: 'Partager la page', court: 'Partage', d: 'Par e-mail, messagerie ou réseau social, plusieurs à la fois si vous voulez.', mots: 'envoyer inviter diffuser reseau' },
   { k: 'sortie', t: 'Être prévenu de la sortie officielle', court: 'Prévenu à la sortie', d: 'Un seul message, le jour où le logiciel se télécharge.', mots: 'prevenir sortie telecharger version attente' },
   { k: 'beta', t: 'Devenir bêta-testeur', court: 'Bêta', d: 'Testez sur votre copropriété, accompagné pour l’installation.', mots: 'tester essayer beta' },
@@ -45,14 +45,14 @@ async function inscrire(email, nom, envies) {
 }
 // Les étapes : chacune sait pour quelles envies elle sert, et quand elle est faite
 const ETAPES = [
-  { id: 'mot', court: 'Votre mot', lib: 'Écrire le mot à laisser sur CoproScope', t: 'zone', ph: 'Ce que j’attends de CoproScope…', pour: ['mot'], fait: r => r.mot },
+  { id: 'mot', court: 'Votre message', lib: 'Écrire votre message à l’équipe', t: 'zone', ph: 'Ce que j’attends de CoproScope…', pour: ['mot'], fait: r => r.mot },
   { id: 'message', court: 'Message', lib: 'Écrire votre message', t: 'zone', ph: 'Bonjour, …', pour: ['contact'], fait: r => r.message },
   { id: 'media', court: 'Moyens de partage', lib: 'Cocher les moyens de partage', t: 'multi', options: MEDIAS, pour: ['partager'], fait: r => r.media?.length },
   { id: 'partage', court: 'Mot de partage', lib: 'Écrire le mot de partage', t: 'zone', defaut: TEXTE_PARTAGE, pour: ['partager'], si: r => !r.media || r.media.some(m => m !== 'Copier le lien'), fait: r => r.partage },
   { id: 'invites', court: 'Invités', lib: 'Saisir les adresses de vos invités', t: 'invites', pour: ['partager'], si: r => r.media?.includes('Par e-mail'), fait: (r, inv) => inv.length },
   { id: 'mail', court: 'Adresse', lib: 'Saisir mon adresse e-mail', t: 'mail', pour: AVEC_MAIL, fait: r => r.mail },
   { id: 'nom', court: 'Pseudonyme', lib: 'Choisir mon pseudonyme', t: 'texte', pour: ['forum'], fait: r => r.nom },
-  { id: 'nom', court: 'Signature', lib: 'Signer mon mot (facultatif)', t: 'texte', libre: true, ph: 'Votre prénom ou un pseudonyme', pour: ['mot'], si: (r, c) => !c.has('forum'), fait: r => r.nomVu },
+  { id: 'nom', court: 'Signature', lib: 'Signer mon message (facultatif)', t: 'texte', libre: true, ph: 'Votre prénom ou un pseudonyme', pour: ['mot'], si: (r, c) => !c.has('forum'), fait: r => r.nomVu },
   { id: 'role', court: 'Votre rôle', lib: 'Indiquer mon rôle dans la copropriété', t: 'pastilles', options: ['Membre du conseil syndical', 'Copropriétaire', 'Syndic bénévole', 'Syndic professionnel'], pour: ['beta'], fait: r => r.role },
   { id: 'compte', court: 'Compte', lib: 'Créer mon compte CoproScope ?', t: 'pastilles', options: ['Oui, créer mon compte', 'Pas maintenant'], pour: AVEC_MAIL, si: (r, c) => !c.has('forum'), fait: r => r.compte },
   { id: 'mdp', court: 'Mot de passe', lib: 'Choisir un mot de passe', t: 'mdp', pour: ['forum', ...AVEC_MAIL], si: (r, c) => c.has('forum') || r.compte === 'Oui, créer mon compte', fait: r => r.mdp },
@@ -194,15 +194,6 @@ function monter(f) {
       dire('Les inscriptions ouvrent bientôt : votre souhait n’est pas encore enregistré, revenez nous voir.');
       setTimeout(() => { choisis = new Set(); rep = {}; invites = []; fermer(); }, 4500);
       return;
-    }
-    if (choisis.has('mot')) {
-      const mur = $('#wall');
-      if (mur) {
-        const carte = el('div', 'mot pop'); carte.style.setProperty('--r', (Math.random() * 3 - 1.5).toFixed(1) + 'deg');
-        carte.append(el('p', '', '« ' + rep.mot + ' »'), el('small', '', rep.nom || 'Anonyme'), el('span', 'attente', 'En attente : confirmez votre adresse'));
-        $('.vide', mur)?.remove(); mur.prepend(carte);
-        const n = $$('.mot:not(.exemple)', mur).length; if ($('#mur-n')) $('#mur-n').textContent = n; if ($('#mur-t')) $('#mur-t').textContent = n > 1 ? 'mots sur le mur' : 'mot sur le mur';
-      }
     }
     const versListe = rep.mail && VERS_LA_LISTE.some(k => choisis.has(k));
     const maquette = ['mot', 'partager', 'forum', 'asso', 'contact'].filter(k => choisis.has(k)).map(court);

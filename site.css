@@ -106,44 +106,6 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:15px;padding:
 footer .in{display:flex;gap:12px 28px;flex-wrap:wrap;align-items:center}
 footer .wm{font-size:17px;color:var(--ink)}
 
-/* Le mur des mots, dans la marge gauche de l'accueil (mur.js) */
-.mur{position:fixed;left:12px;top:92px;bottom:20px;z-index:24;width:200px;display:flex;flex-direction:column;pointer-events:none}
-.mur>*{pointer-events:auto}
-.mur-onglet{display:none}
-.mur-corps{display:flex;flex-direction:column;gap:8px;height:100%;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 18px 40px -30px rgba(0,30,40,.6)}
-.mur-tete{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-.mur-tete b{font-size:15px}
-.mur-compte{font-size:12px;color:var(--mut)}
-.mur-fermer{display:none;margin-left:auto;border:0;background:none;font-size:20px;line-height:1;color:var(--mut);cursor:pointer;min-width:32px;min-height:32px}
-.mur-vide{margin:0;font-size:12px;color:var(--mut);line-height:1.4}
-.mur-fenetre{flex:1;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
-.mur-fenetre:focus-visible{outline:2px solid var(--org);outline-offset:2px}
-.mur-liste{display:grid;gap:8px;padding-bottom:8px}
-.mur .mot{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink);transform:none}
-.mur .mot p{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--ink)}
-.mur .mot small{display:block;font-size:11px;color:var(--mut);margin-top:3px}
-.mur .tag-ex{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:0 5px}
-.mur .mot .attente{display:inline-block;margin-top:4px;font-size:10px;font-weight:700;color:var(--warn);background:var(--warnsoft);border-radius:5px;padding:0 5px}
-.mur-ecrire{display:block;text-align:center;font-size:13px;font-weight:700;padding:8px;border-radius:9px;border:1.5px solid var(--acc);color:var(--acc);text-decoration:none}
-/* Défilement : automatique si l'on accepte les animations, sinon seulement d'un clic sur « Faire défiler » (mur.js pose .defile) */
-.mur:not(.defile) .mur-fenetre{overflow-y:auto;-webkit-mask-image:none;mask-image:none}
-.mur:not(.defile) .mur-copie{display:none}
-.mur.defile .mur-piste{animation:murDefile var(--duree,40s) linear infinite}
-.mur.defile .mur-fenetre:hover .mur-piste,.mur.defile .mur-fenetre:focus-within .mur-piste{animation-play-state:paused}
-@keyframes murDefile{to{transform:translateY(-50%)}}
-.mur-jouer{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;border-radius:7px;min-height:28px;padding:0 8px;cursor:pointer}
-/* Écran moyen : un onglet au bord gauche ouvre la colonne par-dessus la page */
-@media(max-width:1639px){
-  .mur{width:auto;top:0;bottom:0;left:0;justify-content:center}
-  .mur-onglet{display:flex;align-items:center;gap:8px;writing-mode:vertical-rl;transform:rotate(180deg);padding:18px 10px;border:1px solid var(--line);border-left:0;border-radius:0 12px 12px 0;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px -16px rgba(0,0,0,.5)}
-  .mur-onglet svg{transform:rotate(90deg)}
-  .mur-corps{display:none;position:fixed;left:12px;top:92px;bottom:20px;width:240px;height:auto}
-  .mur.ouvert .mur-corps{display:flex}
-  .mur.ouvert .mur-onglet{display:none}
-  .mur-fermer{display:block}
-}
-@media(max-width:979px){.mur{display:none}}
-
 /* La rangée de partage du haut de page */
 .partage{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:22px}
 .partage>span:first-child{font-size:14px;font-weight:700;margin-right:4px}
