@@ -16,7 +16,7 @@ REGLAGES = {
     "DATE_RELEVE": "21/12/2026",
     # Lignes conditionnelles : True seulement quand la chose est reellement en ligne.
     "CONNEXION_GITHUB_ACTIVE": True,   # actif le 21/12/2026 (lot connexions)
-    "CONNEXION_GOOGLE_ACTIVE": False,
+    "CONNEXION_GOOGLE_ACTIVE": True,   # actif le 21/12/2026 vers 17 h (lot connexions)
     "DON_EN_LIGNE": False,
 }
 
@@ -70,6 +70,14 @@ if R["CONNEXION_GITHUB_ACTIVE"]:
                        "<td>Vous éviter de retaper votre adresse</td><td>Pour le forum : comme un compte forum (tant qu'il existe). Pour notre service : rien n'est conservé. GitHub sait que vous vous connectez à ce forum</td></tr>")
     HORS_UE_GITHUB = (" Si vous vous connectez avec GitHub, vos données sont échangées avec GitHub, société américaine. Selon sa déclaration de confidentialité "
                       "(version du 27/04/2026, lue le 21/12/2026), GitHub adhère au cadre de protection des données UE-États-Unis et utilise les clauses contractuelles types de la Commission européenne.")
+
+if R["CONNEXION_GOOGLE_ACTIVE"]:
+    LIGNE_CONNEXION += ("<tr><td>Vous vous connectez avec Google</td><td>Notre service lit chez Google votre adresse vérifiée et votre prénom, les affiche sur la page, puis les oublie ; rien n'est conservé. "
+                        "Sur le forum, un compte créé par Google garde l'adresse vérifiée, votre nom et l'identifiant Google du compte</td>"
+                        "<td>Vous éviter de retaper votre adresse</td><td>Pour le forum : comme un compte forum (tant qu'il existe). Pour notre service : rien n'est conservé. Google sait que vous vous connectez à ce forum</td></tr>")
+    # Garanties de transfert (cadre UE-Etats-Unis, clauses types) NON ecrites pour Google : non lues dans sa politique (juridique, 21/12/2026).
+    HORS_UE_GITHUB += (" Si vous vous connectez avec Google, vos données sont échangées avec Google. Pour les utilisateurs de l'Espace économique européen, le responsable du traitement est "
+                       "Google Ireland Limited (Dublin), qui fait partie d'un groupe américain ; Google peut traiter des données hors de l'Union, comme il l'explique dans sa politique de confidentialité.")
 
 CONFIDENTIALITE = f"""
 <h2>Qui est responsable ?</h2>
