@@ -1,0 +1,57 @@
+/* Le lecteur de pièces (Documents), d'après la maquette validée GOU-2 : tiroir, sommaire, onglets, cadres numérotés */
+#documents .app-main{position:relative}
+#documents .app-main.lit{min-height:640px}
+.lec{position:absolute;top:0;right:0;bottom:0;width:min(640px,74%);z-index:5;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--pl);box-shadow:-24px 0 40px -28px rgba(0,20,30,.55);animation:lecEntre .3s ease-out}
+.lec[hidden]{display:none}
+@keyframes lecEntre{from{transform:translateX(24px);opacity:0}}
+.lec-t{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-bottom:1px solid var(--pl)}
+.lec-t div{flex:1}
+.lec-t b{display:block;font-size:16px;color:var(--pt)}
+.lec-t small{display:block;font-size:13px;color:var(--pm)}
+.lec-x{border:0;background:none;font-size:24px;line-height:1;color:var(--pm);cursor:pointer;min-width:40px;min-height:40px;border-radius:8px}
+.lec-x:hover{background:var(--pf)}
+.lec-n{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--pa);color:#fff;font:700 12px/1 "Segoe UI",system-ui,sans-serif}
+.lec-som{padding:10px 14px;border-bottom:1px solid var(--pl)}
+.lec-som-t{display:block;font-size:14px;color:var(--pt);margin-bottom:6px}
+.lec-som ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.lec-som li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lec-aller{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-height:34px;border:0;background:none;padding:2px 4px;border-radius:7px;font:inherit;font-size:14px;color:var(--pt);text-align:left;cursor:pointer}
+.lec-aller:hover{background:var(--pf)}
+.lec-aller small{margin-left:auto;font-size:12px;color:var(--pm);white-space:nowrap}
+.lec-ou{font-size:12px;font-weight:700;text-decoration:none;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.lec-ou::after{content:' ›'}
+.lec-ou.comptes{background:#eaf1ff;color:var(--pb)}
+.lec-ou.gouvernance{background:#e6f2ef;color:var(--pa)}
+.lec-ong{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px 0;border-bottom:1px solid var(--pl)}
+.lec-o{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:1px solid var(--pl);border-bottom:0;border-radius:8px 8px 0 0;background:var(--pf);font:inherit;font-size:13px;color:var(--pm);cursor:pointer}
+.lec-o[aria-selected=true]{background:#fff;color:var(--pt);font-weight:700;margin-bottom:-1px;padding-bottom:1px}
+.lec-zone{flex:1;min-height:0;display:flex;background:#e9edf0}
+.lec-page{flex:1;overflow-y:auto;background:#fff;margin:10px 0 10px 12px;padding:16px 22px 22px 34px;font:15px/1.6 Georgia,"Times New Roman",serif;color:#1d2328;box-shadow:0 2px 10px rgba(0,0,0,.12);position:relative}
+.lec-page:focus-visible{outline:2px solid var(--pb)}
+.lec-pg{font:12px/1 "Segoe UI",system-ui,sans-serif;color:var(--pm);text-align:right;margin-bottom:8px}
+.lec-page h5{font-size:17px;margin:14px 0 4px}
+.lec-page p{margin:0 0 10px}
+.lec-i{font-style:italic;color:#4a5560}
+.lec-b{font-weight:700}
+.lec-page table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:14px}
+.lec-page th,.lec-page td{border:1px solid #9aa6ae;padding:4px 8px;text-align:left}
+.lec-page th{background:#eef1f3}
+/* Les zones encadrées : le passage repéré, son numéro dans la marge de la page */
+.lec-cadre{position:relative;border:2px solid var(--pa);background:#f1f8f6;border-radius:3px;padding:6px 8px 2px;margin:6px 0 12px}
+.lec-cadre>.lec-n{position:absolute;left:-30px;top:4px}
+.lec-cadre.flash{animation:lecFlash 1.4s ease-out}
+@keyframes lecFlash{0%{box-shadow:0 0 0 6px color-mix(in srgb,var(--pa) 45%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+.lec-marge{position:relative;width:26px;flex:none;margin:10px 4px;border-radius:6px;background:#d6dde2}
+.lec-marge .lec-n{position:absolute;left:2px;width:20px;height:20px;font-size:11px}
+/* L'explorateur : les pièces qui s'ouvrent dans le lecteur */
+#docs-t tr.lisible{cursor:pointer}
+#docs-t tr.lisible:hover td{background:#f3f7ff}
+#docs-t tr.lisible:focus-visible{outline:2px solid var(--pb);outline-offset:-2px}
+.lec-lire{display:inline-block;margin-left:8px;font:700 11px/1 "Segoe UI",system-ui,sans-serif;color:#fff;background:var(--pa);border-radius:999px;padding:3px 8px;vertical-align:1px}
+/* Téléphone : le lecteur prend toute la largeur du cadre */
+@media(max-width:760px){
+  .lec{width:100%}
+  #documents .app-main.lit{min-height:720px}
+  .lec-page{padding:12px 12px 16px 30px;font-size:14px}
+  .lec-aller small{display:none}
+}

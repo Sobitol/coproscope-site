@@ -72,6 +72,32 @@ if (pal) {
     });
     apercu();
   };
+  // Le champ invite à taper : un halo, une étiquette, et une frappe qui essaie les exemples, jusqu'au premier geste du visiteur
+  const zone = $('.pal-in', pal), tag = el('span', 'pal-tag', 'Tapez ici'); zone.append(tag); zone.classList.add('invite');
+  let frappe = 0;
+  const pause = (ms, n) => new Promise(r => setTimeout(() => r(n === frappe), ms));
+  async function essayer() {
+    const n = ++frappe;
+    for (let tour = 0; n === frappe; tour++) {
+      for (const mot of ['asb', 'edd b14', 'regl', 'res 12']) {
+        while (inp.value) { inp.value = inp.value.slice(0, -1); montrer(); if (!await pause(90, n)) return; }
+        if (!await pause(700, n)) return;
+        for (const ch of mot) { inp.value += ch; montrer(); if (!await pause(260, n)) return; }
+        if (!await pause(1400, n)) return;
+        for (let k = 1; k < Math.min(trouves.length, 3); k++) { on = k; apercu(); if (!await pause(1100, n)) return; }
+        if (!await pause(1600, n)) return;
+      }
+    }
+  }
+  const aVous = e => {
+    if (!e.isTrusted || !zone.classList.contains('invite')) return;
+    frappe++; zone.classList.remove('invite'); tag.remove();
+    if (e.type !== 'keydown') { inp.value = ''; montrer(); }
+    inp.focus();
+  };
+  ['pointerdown', 'focusin', 'keydown'].forEach(t => pal.addEventListener(t, aVous, true));
+  const vue = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { vue.disconnect(); if (zone.classList.contains('invite')) essayer(); } }, { threshold: .4 });
+  vue.observe(pal);
   inp.addEventListener('input', montrer);
   inp.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown') { on = Math.min(on + 1, trouves.length - 1); apercu(); e.preventDefault(); }
@@ -155,10 +181,11 @@ if (ex) {
   const arbre = $('.ex-tree', ex), liste = $('#docs-t tbody'), fil = $('#docs-fil');
   const dossier = x => x && x.c;
   const tous = n => n.c.flatMap(x => dossier(x) ? tous(x).map(([d, ch]) => [d, [x.n, ...ch]]) : [[x, []]]);
-  const ouverts = new Set(['Comptes', 'Comptes/Exercice 2025']); let courant = 'Comptes/Exercice 2025/Factures';
-  const trouver = chemin => chemin.split('/').reduce((n, nom) => n.c.find(x => x.n === nom), ARBRE);
+  // Le chemin d'un dossier : ses noms joints par « | » (un nom peut contenir « / », comme « AG du 12/06/2025 »)
+  const ouverts = new Set(['Assemblées', 'Comptes', 'Comptes|Exercice 2025']); let courant = 'Assemblées|AG du 12/06/2025';
+  const trouver = chemin => chemin.split('|').reduce((n, nom) => n.c.find(x => x.n === nom), ARBRE);
   const branche = (n, chemin, niv, hote) => n.c.filter(dossier).forEach(x => {
-    const ch = chemin ? chemin + '/' + x.n : x.n, sous = x.c.some(dossier), b = el('button', ch === courant ? 'on' : '');
+    const ch = chemin ? chemin + '|' + x.n : x.n, sous = x.c.some(dossier), b = el('button', ch === courant ? 'on' : '');
     b.type = 'button'; b.style.paddingLeft = (8 + niv * 16) + 'px'; b.setAttribute('aria-expanded', ouverts.has(ch));
     b.append(el('span', 'fl', sous ? (ouverts.has(ch) ? '▾' : '▸') : ''), el('span', '', x.n), el('em', '', tous(x).length));
     b.addEventListener('click', () => { if (sous) { if (ouverts.has(ch) && courant === ch) ouverts.delete(ch); else ouverts.add(ch); } courant = ch; dessiner(); });
@@ -166,9 +193,9 @@ if (ex) {
   });
   const dessiner = () => {
     arbre.textContent = ''; branche(ARBRE, '', 0, arbre);
-    const n = trouver(courant); fil.textContent = courant.split('/').join(' › ');
+    const n = trouver(courant); fil.textContent = courant.split('|').join(' › ');
     liste.textContent = '';
-    tous(n).forEach(([d, ch]) => { const tr = el('tr'), t = el('td', '', d.titre); if (d.lien) t.append(el('span', 'cmt2', d.lien)); tr.append(t, el('td', '', d.type), el('td', '', ch.join(' › ') || '·'), el('td', 'n', d.date)); liste.append(tr); });
+    tous(n).forEach(([d, ch]) => { const tr = el('tr'), t = el('td', '', d.titre); tr.dataset.titre = d.titre; if (d.lien) t.append(el('span', 'cmt2', d.lien)); tr.append(t, el('td', '', d.type), el('td', '', ch.join(' › ') || '·'), el('td', 'n', d.date)); liste.append(tr); });
   };
   dessiner();
 }

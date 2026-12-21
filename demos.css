@@ -152,3 +152,10 @@ kbd{font:600 11px Consolas,ui-monospace,monospace;border:1px solid #c9d3da;borde
 @media(max-width:900px){.iaf{grid-template-columns:repeat(2,minmax(0,1fr))}.iaf>div::after{display:none}}
 @media(max-width:520px){.iaf{grid-template-columns:minmax(0,1fr)}}
 
+/* Le champ de recherche invite à taper, jusqu'au premier geste du visiteur */
+.pal-in{position:relative}
+.pal-in.invite{box-shadow:inset 0 0 0 2px var(--pb),0 0 0 4px color-mix(in srgb,var(--pb) 22%,transparent);border-radius:12px 12px 0 0;animation:palHalo 2.2s ease-in-out infinite}
+@keyframes palHalo{50%{box-shadow:inset 0 0 0 2px var(--pb),0 0 0 9px color-mix(in srgb,var(--pb) 10%,transparent)}}
+.pal-in.invite input{caret-color:var(--pb)}
+.pal-tag{flex:none;font-size:12px;font-weight:700;color:#fff;background:var(--pb);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.pal-tag::before{content:'⌨ '}
