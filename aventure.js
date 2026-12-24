@@ -23,7 +23,7 @@ const ENVIES = [
   { k: 'partager', t: 'Partager la page', court: 'Partage', d: 'Par e-mail, messagerie ou réseau social, plusieurs à la fois si vous voulez.', mots: 'envoyer inviter diffuser reseau' },
   { k: 'sortie', t: 'Être prévenu de la sortie officielle', court: 'Prévenu à la sortie', d: 'Un seul message, le jour où le logiciel se télécharge.', mots: 'prevenir sortie telecharger version attente' },
   { k: 'newsletter', t: 'Recevoir la newsletter', court: 'Newsletter', d: 'Les nouvelles du projet, de temps en temps. Rien d’autre, désinscription en un clic.', mots: 'newsletter lettre infos nouvelles actualites abonner' },
-  { k: 'beta', t: 'Devenir bêta-testeur', court: 'Bêta', d: 'Testez sur votre copropriété, accompagné pour l’installation.', mots: 'tester essayer beta' },
+  { k: 'beta', t: 'Devenir bêta-testeur', court: 'Bêta', d: 'Première vague : cinq places.', mots: 'tester essayer beta testeur premiere vague' },
   { k: 'forum', t: 'Créer mon compte sur le forum d’entraide', court: 'Forum', d: 'Votre compte est créé tout de suite, avec la même adresse que vos autres envies : rien à ressaisir sur le forum.', mots: 'forum entraide communaute questions compte' },
   { k: 'asso', t: 'Promettre d’adhérer à la future association', court: 'Association', d: 'Vous serez invité à sa création. Rien à payer aujourd’hui.', mots: 'association adherer promesse regles transparence' },
   { k: 'contact', t: 'Poser une question, donner un avis', court: 'Question', d: 'Sur le forum d’entraide : une question, une idée, un encouragement. Les autres membres peuvent répondre aussi.', mots: 'contact question ecrire message idee avis encouragement equipe forum' },
@@ -56,6 +56,9 @@ const ETAPES = [
   { id: 'mail', court: 'Adresse', lib: 'Saisir mon adresse e-mail', t: 'mail', pour: AVEC_MAIL, fait: r => r.mail },
   { id: 'nom', court: 'Pseudonyme', lib: 'Choisir mon pseudonyme pour le forum', t: 'texte', ph: 'Lettres, chiffres, point, tiret (3 à 20)', pour: ['forum'], fait: r => r.nom },
   { id: 'role', court: 'Votre rôle', lib: 'Indiquer mon rôle dans la copropriété', t: 'pastilles', options: ['Membre du conseil syndical', 'Copropriétaire', 'Syndic bénévole', 'Syndic professionnel'], pour: ['beta'], fait: r => r.role },
+  { id: 'assemblee', court: 'Assemblée', lib: 'Indiquer la date de la prochaine assemblée (facultatif)', t: 'date', pour: ['beta'], fait: r => typeof r.assemblee === 'string' },
+  { id: 'lots', court: 'Lots', lib: 'Indiquer le nombre de lots (à peu près)', t: 'nombre', ph: '40', pour: ['beta'], fait: r => r.lots },
+  { id: 'ia', court: 'Assistant IA', lib: 'Utilisez-vous déjà un assistant IA ?', t: 'pastilles', options: ['Oui', 'Non'], aide: 'ChatGPT, Claude, Mistral ou un autre · ', pour: ['beta'], fait: r => r.ia },
   { id: 'mdp', court: 'Mot de passe', lib: 'Choisir un mot de passe pour le forum', t: 'mdp', pour: ['forum'], fait: r => r.mdp },
   { id: 'forumlien', court: 'Forum', lib: 'Écrire sur le forum', t: 'lien', pour: ['contact'], fait: r => r.forumlien }
 ];
@@ -67,6 +70,7 @@ const FORUM_AIDE = 'Le forum d’entraide est ouvert : posez votre question ou p
 
 function monter(f) {
   f.innerHTML = `<div class="av-grid"><div class="av-main">
+      <div class="av-vague" hidden><b>Cinq places pour la première vague</b><span>Nous cherchons des conseils syndicaux prêts à installer et essayer seuls, que leur assistant IA peut épauler. Les autres restent bienvenus sur la liste.</span></div>
       <div class="av-line"><span class="pr">$</span><span class="av-toks"></span><input class="av-in" type="text" autocomplete="off" spellcheck="false" aria-label="Comment voulez-vous entrer dans l'aventure ?"></div>
       <div class="av-pan"><div class="tv-sh"><b>/</b><span>Mes envies</span><em>plusieurs choix possibles</em></div><ul role="listbox" aria-multiselectable="true"></ul>
         <div class="av-pied"><span class="av-compte-envies"></span><span class="av-go-z"><button type="button" class="btn p av-go">Continuer ↵</button><small class="av-ou">ou appuyez sur Entrée</small></span></div></div>
@@ -99,6 +103,7 @@ function monter(f) {
     if (st.t === 'texte' && st.id === 'nom' && choisis.has('forum') && !st.libre && !PSEUDO.test(v)) return '3 à 20 signes : lettres, chiffres, point, tiret';
     if (st.t === 'mail' && !MAIL.test(v)) return 'Il manque une adresse e-mail valide';
     if (st.t === 'mdp' && v.length < 10) return 'Au moins 10 caractères';
+    if (st.t === 'nombre' && !(Number.isInteger(+v) && +v >= 1)) return 'Il manque le nombre de lots';
     if (st.t === 'pastilles' && !rep[st.id]) return 'Choisissez une réponse';
     if (st.t === 'multi' && !rep[st.id]?.length) return 'Cochez au moins un moyen de partage';
     return '';
@@ -118,6 +123,7 @@ function monter(f) {
     $('.av-vide', f).hidden = choisis.size > 0;
   };
   const puces = () => {
+    $('.av-vague', f).hidden = !choisis.has('beta');
     toks.textContent = '';
     ENVIES.filter(e => choisis.has(e.k)).forEach(e => { const p = el('span', 'chip'); p.append(el('i', '', '/'), e.t); toks.append(p, ' '); });
     inp.placeholder = choisis.size ? (box.hidden ? 'Une autre envie ? ou Entrée pour continuer' : '') : 'Saisissez ici comment vous voulez entrer dans l’aventure…';
@@ -156,15 +162,16 @@ function monter(f) {
     const id = 'av-' + st.id + '-' + Math.random().toString(36).slice(2, 7); $('.av-ql', f).htmlFor = id;
     let focus = null;
     if (st.t === 'zone') { const z = el('textarea'); z.id = id; z.rows = 3; z.placeholder = st.ph || ''; z.value = rep[st.id] ?? st.defaut ?? ''; z.addEventListener('input', () => { z.style.height = 'auto'; z.style.height = z.scrollHeight + 'px'; }); champ.append(z); focus = z; $('.av-astuce', f).textContent = 'Entrée pour continuer · Maj + Entrée pour aller à la ligne'; }
-    if (st.t === 'texte' || st.t === 'mail' || st.t === 'mdp') {
-      const x = el('input'); x.id = id; x.type = st.t === 'mail' ? 'email' : st.t === 'mdp' ? 'password' : 'text';
-      x.autocomplete = st.t === 'mail' ? 'email' : st.t === 'mdp' ? 'new-password' : 'nickname'; x.placeholder = st.ph || (st.t === 'mail' ? 'vous@example.org' : st.t === 'mdp' ? '10 caractères au moins' : '');
+    if (['texte', 'mail', 'mdp', 'date', 'nombre'].includes(st.t)) {
+      const x = el('input'); x.id = id; x.type = { mail: 'email', mdp: 'password', date: 'date', nombre: 'number' }[st.t] || 'text';
+      x.autocomplete = { mail: 'email', mdp: 'new-password', texte: 'nickname' }[st.t] || 'off'; x.placeholder = st.ph || (st.t === 'mail' ? 'vous@example.org' : st.t === 'mdp' ? '10 caractères au moins' : '');
+      if (st.t === 'nombre') { x.min = 1; x.inputMode = 'numeric'; }
       if (st.t !== 'mdp') x.value = rep[st.id] || (st.t === 'texte' ? rep.prenomFourni || '' : ''); champ.append(x); focus = x;
       if (st.t === 'mail' && window.CS) {
         if (rep.verifie) window.CS.poser(x, rep.verifie);
         champ.append(window.CS.boutons(id => { window.CS.poser(x, id); rep.verifie = id; if (id.prenom) rep.prenomFourni = id.prenom; dire(''); majSuiv(); }, t => dire(t, true)));
       }
-      $('.av-astuce', f).textContent = st.t === 'mdp' ? 'Le mot de passe reste masqué. Il sert à créer votre compte sur le forum, et nulle part ailleurs.' : st.libre ? 'Entrée pour passer' : 'Entrée pour continuer';
+      $('.av-astuce', f).textContent = st.t === 'mdp' ? 'Le mot de passe reste masqué. Il sert à créer votre compte sur le forum, et nulle part ailleurs.' : st.t === 'date' ? 'Si elle n’est pas fixée, Entrée pour passer' : st.libre ? 'Entrée pour passer' : 'Entrée pour continuer';
     }
     if (st.t === 'pastilles' || st.t === 'multi') {
       // Des lignes cochables, comme la liste des envies : une vraie case (carrée si plusieurs choix, ronde si un seul),
@@ -200,7 +207,7 @@ function monter(f) {
         d.append(b);
       });
       focus = opts[depart];
-      champ.append(d); $('.av-astuce', f).textContent = multi ? 'Cochez un ou plusieurs moyens · Espace pour cocher · Entrée pour continuer' : 'Cliquez un choix · ou flèches, puis Entrée';
+      champ.append(d); $('.av-astuce', f).textContent = multi ? 'Cochez un ou plusieurs moyens · Espace pour cocher · Entrée pour continuer' : (st.aide || '') + 'Cliquez un choix · ou flèches, puis Entrée';
     }
     if (st.t === 'don') {
       const d = el('div', 'av-donb');
@@ -233,6 +240,11 @@ function monter(f) {
       ENVIES.filter(e => choisis.has(e.k)).forEach(e => u.append(el('li', '', e.t)));
       if (rep.mail) u.append(el('li', 'sous', 'Adresse : ' + rep.mail)); if (rep.media?.length) u.append(el('li', 'sous', 'Partage : ' + rep.media.join(', ')));
       if (rep.mdp) u.append(el('li', 'sous', 'Compte du forum : ' + rep.nom));
+      if (choisis.has('beta')) {
+        const le = rep.assemblee ? rep.assemblee.split('-').reverse().join('/') : 'non précisée';
+        u.append(el('li', 'sous', `Rôle : ${rep.role} · Prochaine assemblée : ${le} · Lots : ${rep.lots} · Assistant IA : ${rep.ia}`));
+        u.append(el('li', 'sous', 'Ensuite : nous vous écrivons, puis nous vous aidons à démarrer. Aucune date n’est promise.'));
+      }
       champ.append(u); $('.av-astuce', f).textContent = !CONF.liste && enregistrer() ? 'Entrée ou Valider. Les inscriptions ouvrent bientôt : rien ne sera enregistré pour l’instant.' : rep.mail && VERS_LA_LISTE.some(k => choisis.has(k)) ? 'Entrée ou Valider : votre adresse part vers la liste d’attente, un mail vous demandera de confirmer.' : 'Entrée ou Valider.';
     }
     $('.av-suiv', f).textContent = st.t === 'fin' ? 'Valider ↵' : 'Continuer ↵';
@@ -245,6 +257,8 @@ function monter(f) {
     if (st.t === 'texte') { if (!v && !st.libre) return dire('Il manque votre pseudonyme.', true); if (st.id === 'nom' && choisis.has('forum') && !st.libre && !PSEUDO.test(v)) return dire('Pseudonyme : 3 à 20 signes, lettres, chiffres, point ou tiret.', true); if (v) rep[st.id] = v; else delete rep[st.id]; if (st.libre) rep.nomVu = true; }
     if (st.t === 'mail') { if (!MAIL.test(v)) return dire('Il manque une adresse e-mail valide.', true); rep.mail = v; if (rep.verifie && rep.verifie.email !== v) delete rep.verifie; }
     if (st.t === 'mdp') { if (v.length < 10) return dire('Au moins 10 caractères.', true); if (v.toLowerCase() === (rep.nom || '').toLowerCase()) return dire('Le mot de passe ne doit pas être votre pseudonyme.', true); rep.mdp = true; secret = v; x.value = ''; }
+    if (st.t === 'date') rep[st.id] = v;
+    if (st.t === 'nombre') { if (!(Number.isInteger(+v) && +v >= 1)) return dire('Il manque le nombre de lots.', true); rep[st.id] = v; }
     if (st.t === 'pastilles' && !rep[st.id]) return dire('Choisissez une réponse.', true);
     if (st.t === 'multi' && !rep[st.id]?.length) return dire('Cochez au moins un moyen de partage.', true);
     if (st.t === 'don') rep.don = true;
@@ -309,6 +323,18 @@ function monter(f) {
   f.addEventListener('submit', e => e.preventDefault());
   puces(); proposer(); colonne();
 
+  // Le geste principal (« Je suis au conseil syndical, je veux l'essayer ») : l'envie de testeur est cochée et le
+  // questionnaire s'ouvre sur sa première étape. Même effet quand l'adresse finit par « #essayer ».
+  const essayer = doux => {
+    if (!box.hidden) fermer();
+    choisis.add('beta'); inp.value = ''; dire(''); puces(); proposer(); colonne(); ouvrir();
+    f.scrollIntoView({ behavior: doux && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto', block: 'start' });
+  };
+  $$('[data-essayer]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); essayer(true); }));
+  const depuisAdresse = () => { if (location.hash === '#essayer') essayer(false); };
+  addEventListener('hashchange', depuisAdresse);
+  if (document.readyState === 'complete') depuisAdresse(); else addEventListener('load', depuisAdresse);
+
   // Les boutons de la page (« Devenir bêta-testeur »…) cochent l'envie correspondante
   $$('[data-don]').forEach(a => { a.hidden = !PAGE_DON; a.style.display = PAGE_DON ? '' : 'none'; });
   $$('[data-av]').forEach(b => b.addEventListener('click', e => {
@@ -323,10 +349,13 @@ $$('form.av').forEach(monter);
 // Les deux compteurs : inscrits CONFIRMÉS seulement, lus dans compteurs.json (adresse dans config.js), jamais une adresse.
 // Masqués tant que les inscriptions sont fermées, ou si le fichier manque ou se lit mal : aucun chiffre inventé.
 const blocs = $$('[data-compteurs]');
+// Sous ce seuil, un compteur ne s'affiche pas : un « 1 » ou un « 0 » en gros décourage (maquette du 24/12/2026).
+// Le bloc entier disparaît si aucun des deux ne l'atteint.
+const SEUIL_COMPTEUR = 10;
 if (blocs.length && CONF.liste && CONF.compteurs) {
   fetch(CONF.compteurs, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(c => {
     const bon = n => Number.isInteger(n) && n >= 0;
-    if (!c || !bon(c.attente) || !bon(c.testeurs) || c.attente + c.testeurs === 0) return; // deux zéros : rien à montrer, aucun chiffre inventé
+    if (!c || !bon(c.attente) || !bon(c.testeurs) || (c.attente < SEUIL_COMPTEUR && c.testeurs < SEUIL_COMPTEUR)) return; // sous le seuil : rien à montrer, aucun chiffre inventé
     const [a, m, j] = String(c.mis_a_jour || '').split('-');
     const date = /^\d{4}$/.test(a) && /^\d{2}$/.test(m) && /^\d{2}$/.test(j) ? `chiffres au ${j}/${m}/${a}, inscriptions confirmées` : 'inscriptions confirmées';
     blocs.forEach(b => {
@@ -335,6 +364,8 @@ if (blocs.length && CONF.liste && CONF.compteurs) {
       b.querySelector('[data-c="testeurs"]').textContent = c.testeurs;
       b.querySelector('[data-c="testeurs-l"]').textContent = c.testeurs > 1 ? 'bêta-testeurs' : 'bêta-testeur';
       b.querySelector('[data-c="date"]').textContent = date;
+      b.querySelector('[data-c="attente"]').parentElement.hidden = c.attente < SEUIL_COMPTEUR;
+      b.querySelector('[data-c="testeurs"]').parentElement.hidden = c.testeurs < SEUIL_COMPTEUR;
       b.hidden = false;
     });
   }).catch(() => {});

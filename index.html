@@ -27,6 +27,14 @@
 .hero h1{max-width:12em}
 .hero .lead{margin-top:26px}
 .hero .sticker{position:absolute;right:max(5vw,16px);top:clamp(28px,5vw,64px)}
+.appel{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin-top:28px}
+.appel .essayer{min-height:56px;padding:6px 26px;font-size:18px;text-align:center;line-height:1.25}
+.appel-p{display:grid;gap:6px}
+.places{font-size:15px;font-weight:700;color:#d9ecf2;text-align:center}
+.qui-cherche{width:0;min-width:100%;font-size:14px;line-height:1.4;color:#d9ecf2;text-align:center}
+.appel>.btn{min-height:56px}
+@media(max-width:560px){.appel,.appel-p{display:grid;width:100%}.hero.band{padding-top:30px}.hero .lead{margin-top:18px}.appel{margin-top:20px}}
+.situ{font-size:20px;font-weight:700;line-height:1.35;margin-bottom:10px}
 @media(max-width:900px){.hero .sticker{position:static;margin-top:28px;width:112px;height:112px;font-size:15px}}
 .loi{display:grid;gap:14px}
 .loi .top{background:var(--pet);color:#fff;border-radius:14px;padding:16px 20px;text-align:center;font-weight:800;font-size:20px}
@@ -66,35 +74,31 @@
     <a class="opt" href="#route">Feuille de route</a>
     <a class="forum" data-forum>Forum</a>
     <div class="partage nav-partage" data-partage></div>
-    <a class="btn p" href="#aventure">Entrer dans l'aventure</a>
+    <a class="btn p nav-essai" href="#essayer" data-essayer aria-label="Je suis au conseil syndical, je veux l'essayer"><span class="long">Je suis au conseil syndical,<br>je veux l'essayer</span><span class="court">Essayer</span></a>
   </div>
 </nav>
 
 <header class="band pet hero" id="haut" data-rail="Le manifeste">
   <div class="in">
     <h1>La copro, c'est<br><span class="barre">l'affaire des experts</span><br><span class="sel" style="white-space:nowrap">la vôtre</span><span class="cur bl" aria-hidden="true"></span></h1>
-    <p class="lead">CoproScope rend la gestion de la copropriété aux copropriétaires, par les copropriétaires : lire le dossier, relier chaque dépense à sa décision, contrôler ensemble.</p>
+    <p class="lead">Pour les conseils syndicaux : lire le dossier de sa copropriété sans être expert. Ce que les pièces établissent, ce qui manque, la question à poser au syndic.</p>
+    <div class="appel">
+      <div class="appel-p"><a class="btn p essayer" href="#essayer" data-essayer>Je suis au conseil syndical, je veux l'essayer</a><span class="places">Cinq places pour la première vague</span><span class="qui-cherche">Nous cherchons des conseils syndicaux prêts à installer et essayer seuls, que leur assistant IA peut épauler. Les autres restent bienvenus sur la liste.</span></div>
+      <a class="btn" href="fonctions.html#tickets">Le voir en action</a>
+    </div>
     <div class="offre">
       <div><h2>Une application pour Windows</h2><p>Gratuite et libre (open source). Mobile et Mac plus tard, selon les bénévoles qui s'en occupent.</p><span class="etat">Pas encore téléchargeable : bientôt</span><p>Le code sera publié sous licence AGPL-3.0.</p><a href="#aventure" data-av="sortie">Être prévenu de la sortie</a></div>
       <div><h2>Une communauté d'entraide</h2><p>Le forum : poser une question, partager une idée, s'entraider entre copropriétaires.</p><a data-forum-lien>Rejoindre le forum</a></div>
     </div>
-    <div class="ctas"><a class="btn p" href="#aventure">Entrer dans l'aventure</a><a class="btn" href="fonctions.html#tickets">Le voir en action</a></div>
     <div class="sticker" aria-hidden="true">Libre,<br>gratuit,<br>chez vous</div>
   </div>
 </header>
 
 <section class="band" id="triptyque" data-rail="Mémoire, contrôle, action">
   <div class="in tri">
-    <div><h2><span class="hl">Mémoire</span></h2><p class="lead">Tout garder et tout retrouver : chaque pièce avec son histoire, ses décisions et ce qu'elle a coûté.</p><a href="fonctions.html#recherche">La recherche, les documents</a></div>
-    <div><h2><span class="hl">Contrôle</span></h2><p class="lead">Vérifier ensemble chaque dépense, sa décision et sa pièce, sans jamais conclure plus que les pièces.</p><a href="fonctions.html#comptes">Les comptes, les décisions</a></div>
-    <div><h2><span class="hl">Action</span></h2><p class="lead">Ce qui manque ou ce qui casse devient une demande suivie jusqu'au bout, en une phrase.</p><a href="fonctions.html#tickets">Les tickets, les demandes</a></div>
-  </div>
-</section>
-
-<section class="band soft" id="ticket" data-rail="Agir vite">
-  <div class="in">
-    <h2>Agir en <span class="hl">quelques secondes</span></h2>
-    <p class="lead intro">Écrivez comme vous parlez : le ticket se remplit tout seul, et les bonnes personnes sont prévenues. <a href="fonctions.html#tickets">Le voir en action</a></p>
+    <div><h2><span class="hl">Mémoire</span></h2><p class="situ">« Je cherche une décision d'il y a trois ans. »</p><p class="lead">Tout garder et tout retrouver : chaque pièce avec son histoire, ses décisions et ce qu'elle a coûté.</p><a href="fonctions.html#recherche">La recherche, les documents</a></div>
+    <div><h2><span class="hl">Contrôle</span></h2><p class="situ">« Cette dépense a-t-elle été votée ? »</p><p class="lead">Vérifier ensemble chaque dépense, sa décision et sa pièce, sans jamais conclure plus que les pièces.</p><a href="fonctions.html#comptes">Les comptes, les décisions</a></div>
+    <div><h2><span class="hl">Action</span></h2><p class="situ">« Le syndic ne répond pas. »</p><p class="lead">Ce qui manque ou ce qui casse devient une demande suivie jusqu'au bout : CoproScope prépare le texte, vous l'envoyez.</p><a href="fonctions.html#tickets">Les tickets, les demandes</a></div>
   </div>
 </section>
 
@@ -122,13 +126,14 @@
 <section class="band ink" id="chezvous" data-rail="Chez vous">
   <div class="in two">
     <div>
-      <h2>Vos documents vivent <span class="sel">chez vous</span>. Le nuage est en option.</h2>
+      <h2>Vos documents vivent <span class="sel">chez vous</span>. Le nuage sera en option.</h2>
+      <div class="etqs"><span class="etq oui">dans le logiciel aujourd'hui : vos pièces chez vous</span><span class="etq venir">à venir : postes synchronisés, nuage chiffré</span></div>
       <div class="intro">
         <p class="lead">Les pièces de la copropriété sont gardées et lues sur votre ordinateur. Personne d'autre ne les détient.</p>
-        <p>Si vous le voulez, elles se synchronisent avec les postes des autres membres du conseil syndical. Et si vous le souhaitez aussi, un nuage chiffré garde une copie de secours : ce qui y passe ne se lit qu'à l'arrivée.</p>
+        <p>Plus tard, si vous le voulez, elles se synchroniseront avec les postes des autres membres du conseil syndical. Et si vous le souhaitez aussi, un nuage chiffré gardera une copie de secours : ce qui y passera ne se lira qu'à l'arrivée.</p>
       </div>
     </div>
-    <svg class="net" viewBox="0 -34 520 454" role="img" aria-label="Trois ordinateurs reliés entre eux ; au-dessus, un nuage chiffré facultatif, relié en pointillé">
+    <svg class="net" viewBox="0 -34 520 454" role="img" aria-label="À venir : trois ordinateurs reliés entre eux ; au-dessus, un nuage chiffré facultatif, relié en pointillé">
       <g transform="translate(0 90)">
       <g stroke="#e8731a" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round" fill="none" opacity=".9"><path d="M110 40 C130 -10 200 -40 230 -46"/><path d="M410 40 C390 -10 320 -40 290 -46"/><path d="M260 190 C260 120 262 20 260 -30"/></g>
       <g stroke="#d9ecf2" stroke-width="3" stroke-dasharray="8 8" fill="none"><path d="M150 96 L370 96"/><path d="M118 136 L230 222"/><path d="M402 136 L290 222"/></g>
@@ -143,15 +148,16 @@
       <path d="M200 70a26 26 0 0 1 8-50a34 34 0 0 1 64-8a28 28 0 0 1 44 22a22 22 0 0 1-4 36z" fill="none" stroke="#f4f7f8" stroke-width="3" stroke-dasharray="7 6"/>
       <g fill="none" stroke="#f4f7f8" stroke-width="2.5" stroke-linecap="round"><path d="M253 44v-5a7 7 0 0 1 14 0v5"/><rect x="249" y="44" width="22" height="16" rx="3"/></g>
       <text x="380" y="30" fill="#f4f7f8" font-size="15" font-weight="700" font-family="Segoe UI, system-ui, sans-serif">Nuage chiffré</text>
-      <text x="380" y="50" fill="#a9c9d4" font-size="14" font-family="Segoe UI, system-ui, sans-serif">facultatif</text>
+      <text x="380" y="50" fill="#a9c9d4" font-size="14" font-family="Segoe UI, system-ui, sans-serif">facultatif, à venir</text>
     </svg>
   </div>
 </section>
 
 <section class="band soft" id="ia" data-rail="Votre IA">
   <div class="in" data-ia>
-    <h2>Votre IA vous aide. <span class="hl">Elle ne voit pas vos données personnelles.</span></h2>
-    <p class="lead intro">Branchez l'assistant de votre choix pour lire, résumer, préparer une demande au syndic. Avant que le texte parte, CoproScope masque tout ce qui permet de reconnaître quelqu'un : les noms, les lots, les téléphones, les adresses. Quand la réponse revient, il les remet.</p>
+    <h2>Votre IA vous aidera. <span class="hl">Elle ne verra pas vos données personnelles.</span></h2>
+    <div class="etqs"><span class="etq venir">à venir</span></div>
+    <p class="lead intro">Vous brancherez l'assistant de votre choix pour lire, résumer, préparer une demande au syndic. Avant que le texte parte, CoproScope masquera tout ce qui permet de reconnaître quelqu'un : les noms, les lots, les téléphones, les adresses. Quand la réponse reviendra, il les remettra.</p>
     <div class="iaf">
       <div><h3>Sur votre poste</h3><p><span class="nm">Mme Lefèvre</span>, <span class="nm">lot 14</span>, <span class="nm">06 12 34 56 78</span>, signale une fuite chez <span class="nm">M. Garnier</span>, au 3e étage du bâtiment B.</p><span class="zone">Chez vous</span></div>
       <div><h3>Tout est masqué</h3><p><span class="ps">Personne A</span>, <span class="ps">lot masqué</span>, <span class="ps">téléphone masqué</span>, signale une fuite chez <span class="ps">Personne B</span>, au 3e étage du bâtiment B.</p><span class="zone">Chez vous</span></div>
@@ -160,7 +166,7 @@
     </div>
     <div class="ia-ctl"><button type="button">Rejouer</button><span class="note" style="margin:0">Exemple inventé. Les personnes n'existent pas.</span></div>
 
-    <p class="lead" style="margin-top:44px">Votre IA peut aussi écrire des modules pour vous. <a href="fonctions.html#modules">Voir comment le logiciel évolue avec vous</a></p>
+    <p class="lead" style="margin-top:44px">Votre IA pourra aussi écrire des modules pour vous. <a href="fonctions.html#modules">Voir comment le logiciel évolue avec vous</a></p>
   </div>
 </section>
 
@@ -174,7 +180,7 @@
       <svg class="avion" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30L60 8L44 56L32 38Z" fill="#f4f7f8"/><path d="M32 38L60 8L24 34Z" fill="#d9ecf2"/><path d="M32 38L36 50L44 56" fill="#a9c9d4"/></svg>
       <div class="pts">
         <div class="fait" style="--x:12.5%;--y:148px"><i></i><small>Fait</small><h3>Version de travail</h3><p>Mise au point sur les pièces réelles de deux cabinets de syndic.</p></div>
-        <div class="ici" style="--x:37.5%;--y:80px"><i></i><small>Maintenant</small><h3>Bêta par vagues</h3><p>On cherche les premières copropriétés, accompagnées pour l'installation.</p></div>
+        <div class="ici" style="--x:37.5%;--y:80px"><i></i><small>Maintenant</small><h3>Bêta par vagues</h3><p>On cherche les premières copropriétés : nous vous aidons à démarrer.</p></div>
         <div style="--x:62.5%;--y:122px"><i></i><small>Ensuite</small><h3>Sortie officielle</h3><p>Le programme se télécharge et s'installe sans aide.</p></div>
         <div style="--x:87.5%;--y:44px"><i></i><small>Puis</small><h3>Modules de la communauté</h3><p>Chacun publie les siens, chacun ajoute ceux des autres.</p></div>
       </div>
@@ -196,7 +202,7 @@
     <h2>Chacun peut faire <span class="hl">avancer</span> CoproScope</h2>
     <p class="lead intro">Pas besoin d'être informaticien. Chaque geste compte, du premier essai à la règle qui change.</p>
     <div class="four">
-      <div class="card"><div class="ic"><svg width="24" height="24"><use href="#test"/></svg></div><h3>Tester</h3><p>Sur votre propre copropriété, accompagné pour l'installation.</p><a href="#aventure" data-av="beta">Devenir bêta-testeur</a></div>
+      <div class="card"><div class="ic"><svg width="24" height="24"><use href="#test"/></svg></div><h3>Tester</h3><p>Sur votre propre copropriété : nous vous aidons à démarrer.</p><a href="#aventure" data-av="beta">Devenir bêta-testeur</a></div>
       <div class="card"><div class="ic"><svg width="24" height="24"><use href="#msg"/></svg></div><h3>Partager des idées</h3><p>Une fonction rêvée, une pièce mal classée, une question : chaque idée façonne le logiciel.</p><a href="#aventure" data-av="contact">Poser une question, donner un avis</a></div>
       <div class="card"><div class="ic"><svg width="24" height="24"><use href="#law"/></svg></div><h3>Faire évoluer les règles</h3><p>Avec la future association, qui n'est pas encore créée : plus de transparence entre copropriétés et syndics, un échange de données ouvert.</p><a href="#aventure" data-av="asso">Adhérer à l'association</a></div>
       <div class="card"><div class="ic"><svg width="24" height="24"><use href="#plug"/></svg></div><h3>Écrire un module</h3><p>Seul, avec votre IA ou avec d'autres. Le code sera ouvert, sous licence libre : il n’est pas encore public.</p><a href="#aventure" data-av="newsletter">Être prévenu de sa publication</a></div>

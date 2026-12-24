@@ -74,8 +74,8 @@ function monter(hote) {
     if (a('!', /travaux|intervention/i)) { l.push(['devis', 'att', 'En attente du devis', 'vous pourrez le déposer plus tard']); l.push(['fact', 'att', 'En attente de la facture', 'vous pourrez la déposer plus tard']); }
     if (a('!')) l.push(['urg', 'urg', val('!'), 'priorité haute']);
     if (boucle) l.push(['boucle', 'ok', 'Dans la boucle', boucle]);
-    if (a('/', /^prévenir$/i)) l.push(['prev', envoye ? 'ok' : 'btn', envoye ? `${boucle || 'Personnes'} prévenus` : boucle ? 'Prévenir les ' + boucle.replace(/^./, c => c.toLowerCase()) : 'Prévenir : qui ? tapez +', envoye ? 'mail envoyé' : '']);
-    if (a('/', /demander au syndic/i)) l.push(['mail', envoye ? 'ok' : 'btn go', envoye ? 'Mail envoyé au syndic' + (ent ? ' et à ' + ent.replace(/^Entreprise /, 'l’entreprise ') : '') : ent ? `Envoyer le mail au syndic et à ${ent.replace(/^Entreprise /, 'l’entreprise ')}` : 'Envoyer le mail au syndic', envoye ? 'à l’instant' : '']);
+    if (a('/', /^prévenir$/i)) l.push(['prev', envoye ? 'att' : 'btn', boucle ? (envoye ? 'Message prêt pour les ' : 'Préparer le message aux ') + boucle.replace(/^./, c => c.toLowerCase()) : 'Prévenir : qui ? tapez +', envoye ? 'vous l’envoyez' : '']);
+    if (a('/', /demander au syndic/i)) l.push(['mail', envoye ? 'att' : 'btn go', (envoye ? 'Message prêt pour le syndic' : 'Préparer le message au syndic') + (ent ? ' et ' + ent.replace(/^Entreprise /, 'l’entreprise ') : ''), envoye ? 'vous l’envoyez' : '']);
     items.textContent = ''; const nouveaux = new Set();
     l.forEach(([k, sorte, t, sous]) => {
       const d = el(sorte.startsWith('btn') ? 'button' : 'div', 'tc-it ' + sorte + (vus.has(k + t) ? '' : ' neuf')); if (d.tagName === 'BUTTON') d.type = 'button';
@@ -85,12 +85,12 @@ function monter(hote) {
     vus = nouveaux;
   };
 
-  // « Terminé » : les mails partent
+  // « Terminé » : les messages sont prêts ; c'est la personne qui les envoie
   const terminer = () => {
     if (!jetons.length) return;
     envoye = true; ok.classList.add('fait'); ok.textContent = '✓ Terminé';
     const dest = [a('/', /demander au syndic/i) && 'le syndic', entreprise() && entreprise().replace(/^Entreprise /, 'l’entreprise '), a('/', /^prévenir$/i) && val('+') && val('+').replace(/^./, c => c.toLowerCase())].filter(Boolean);
-    envoi.textContent = dest.length ? `✓ ${dest.length} mail${dest.length > 1 ? 's' : ''} envoyé${dest.length > 1 ? 's' : ''} : ${dest.join(', ')}`  : '✓ Ticket enregistré';
+    envoi.textContent = dest.length ? `✓ ${dest.length} message${dest.length > 1 ? 's' : ''} à envoyer : ${dest.join(', ')}`  : '✓ Ticket enregistré';
     marge();
   };
 
@@ -103,7 +103,7 @@ function monter(hote) {
       fil.textContent = 'Tickets › T-0018'; menu('Tickets');
       scene.innerHTML = `<div class="ts"><h4></h4><div class="ts-fiche"><span><small>URGENCE</small><b class="pill r">Travaux urgents</b></span><span><small>OÙ</small><b>Bâtiment B</b></span><span><small>QUI AGIT</small><b>Syndic</b></span><span><small>EN COPIE</small><b>Entreprise Dupont</b></span></div>
         <p class="ts-h">Documents attendus</p><div class="ts-depots"><div class="depot"><b>Déposer le devis</b><small>glissez le fichier ici, quand vous l'aurez</small></div><div class="depot"><b>Déposer la facture</b><small>après les travaux</small></div></div>
-        <p class="ts-h">Historique</p><table class="acc"><tbody><tr><td>Aujourd'hui</td><td>Mail au syndic, copie à l'entreprise Dupont</td></tr><tr><td>Aujourd'hui</td><td>Copropriétaires et résidents du bâtiment B prévenus</td></tr><tr><td>Aujourd'hui</td><td>Ticket ouvert</td></tr></tbody></table></div>`;
+        <p class="ts-h">Historique</p><table class="acc"><tbody><tr><td>Aujourd'hui</td><td>Message au syndic préparé, copie à l'entreprise Dupont</td></tr><tr><td>Aujourd'hui</td><td>Message aux copropriétaires et résidents du bâtiment B préparé</td></tr><tr><td>Aujourd'hui</td><td>Ticket ouvert</td></tr></tbody></table></div>`;
       $('h4', scene).textContent = 'T-0018 · ' + t;
       etat.textContent = 'Le ticket : les deux pièces attendues ont déjà leur place';
     }
@@ -131,7 +131,7 @@ function monter(hote) {
         if (quoi === 'tape') for (const ch of x) { inp.value += ch; proposer(); marge(); await att(ch === ' ' ? 65 : 48); }
         if (quoi === 'parcourt') for (let k = 1; k <= x; k++) { await att(450); on = k; proposer(); }
         if (quoi === 'prend') { await att(450); prendre(x); await att(280); }
-        if (quoi === 'termine') { ok.classList.add('appui'); await att(500); ok.classList.remove('appui'); terminer(); etat.textContent = 'Terminé : les mails partent'; }
+        if (quoi === 'termine') { ok.classList.add('appui'); await att(500); ok.classList.remove('appui'); terminer(); etat.textContent = 'Terminé : les messages sont prêts, vous les envoyez'; }
         if (quoi === 'scene') montrer(x);
         if (quoi === 'pause') await att(x);
         if (quoi === 'fin') { etat.textContent = 'Fin de la démonstration · elle recommence dans quelques secondes'; await att(x); }
