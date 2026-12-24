@@ -58,7 +58,7 @@ const ETAPES = [
   { id: 'role', court: 'Votre rôle', lib: 'Indiquer mon rôle dans la copropriété', t: 'pastilles', options: ['Membre du conseil syndical', 'Copropriétaire', 'Syndic bénévole', 'Syndic professionnel'], pour: ['beta'], fait: r => r.role },
   { id: 'assemblee', court: 'Assemblée', lib: 'Indiquer la date de la prochaine assemblée (facultatif)', t: 'date', pour: ['beta'], fait: r => typeof r.assemblee === 'string' },
   { id: 'lots', court: 'Lots', lib: 'Indiquer le nombre de lots (à peu près)', t: 'nombre', ph: '40', pour: ['beta'], fait: r => r.lots },
-  { id: 'ia', court: 'Assistant IA', lib: 'Utilisez-vous déjà un assistant IA ?', t: 'pastilles', options: ['Oui', 'Non'], aide: 'ChatGPT, Claude, Mistral ou un autre · ', pour: ['beta'], fait: r => r.ia },
+  { id: 'ia', court: 'Assistant IA', lib: 'Utilisez-vous déjà un assistant IA ?', t: 'pastilles', options: ['Oui', 'Non'], aide: 'ChatGPT, Claude, Mistral ou un autre · ', exige: true, pour: ['beta'], fait: r => r.ia },
   { id: 'mdp', court: 'Mot de passe', lib: 'Choisir un mot de passe pour le forum', t: 'mdp', pour: ['forum'], fait: r => r.mdp },
   { id: 'forumlien', court: 'Forum', lib: 'Écrire sur le forum', t: 'lien', pour: ['contact'], fait: r => r.forumlien }
 ];
@@ -206,7 +206,20 @@ function monter(f) {
         });
         d.append(b);
       });
-      focus = opts[depart];
+      // « exige » : à l'arrivée, aucune réponse n'a la main, pour qu'Entrée seule ne réponde pas à la place de la personne.
+      // Le curseur est sur le groupe : les flèches (ou Tab) mènent à une réponse, Entrée la choisit ensuite.
+      const aChoisir = st.exige && !st.options.some(coche);
+      if (aChoisir) {
+        d.tabIndex = -1;
+        d.addEventListener('keydown', ev => {
+          if (ev.target !== d) return;
+          const n = opts.length, c = { ArrowDown: 0, ArrowRight: 0, Home: 0, ArrowUp: n - 1, ArrowLeft: n - 1, End: n - 1 }[ev.key];
+          if (ev.key === ' ') ev.preventDefault();
+          if (c == null) return;
+          ev.preventDefault(); opts.forEach((x, m) => { x.tabIndex = m === c ? 0 : -1; }); opts[c].focus();
+        });
+      }
+      focus = aChoisir ? d : opts[depart];
       champ.append(d); $('.av-astuce', f).textContent = multi ? 'Cochez un ou plusieurs moyens · Espace pour cocher · Entrée pour continuer' : (st.aide || '') + 'Cliquez un choix · ou flèches, puis Entrée';
     }
     if (st.t === 'don') {
